@@ -1,0 +1,4346 @@
+version = "answers_v2"
+build_key = "S06_answers_v2"
+timezone = "Asia/Shanghai"
+network_enabled = false
+model_calls_enabled = false
+seed = 20261203
+windows = ["A60", "A5d"]
+
+publication_interval_normalization = "benchmark/docs/data_format.md:29 / benchmark_core/__main__.py:32-39: zero width uses second precision; when t_L has zero seconds/microseconds and 59.999 <= width < 60 seconds, calculation upper = t_L + 59.999 seconds; other widths fail; preserve original t_U and text_cutoff."
+
+[parameters]
+est_start = 250
+est_end = 30
+min_pool = 120
+min_type = 30
+min_disjoint = 20
+scale_floor = 0.0001
+coverage_min = 0.99
+k = 10
+clip = 3.0
+gamma = 0
+
+[scope]
+first_publication_month = "2024-12"
+last_publication_month = "2026-09"
+main = 843
+reserve = 22
+deferred_main = 157
+deferred_reserve = 3
+deferred_status = "deferred_missing_pre2020_minute_bars"
+
+[inputs]
+minute_bulk = "raw/cn_equity_minute_bar"
+minute_mirror = "derived/cn_equity_minute_bar_mirror"
+harvest = "derived/harvest_export_20261130"
+archive_bulk = "raw/harvest_elements/export_20261130/harvest_begin_latest.zip"
+daily_cache = "derived/market_inputs/answers_v1/minute_day"
+raw_bar_first = 1
+raw_bar_last = 240
+bar_offset = -1
+official_close_absolute_tolerance = 0.001
+factor_transition_absolute_tolerance = 0.001
+cap_unit = "10000_CNY"
+missing_price_factor_cap = "NaN; never forward fill"
+listing_interval = "[listing,delisting)"
+future_missing_does_not_remove_eligible = true
+exclude_st_or_price_limit = false
+
+[outputs]
+root = "derived/answers/answers_v2"
+eligible_pool_fields = ["question_id", "question_set", "window_code", "security_id", "code"]
+labels_consumers = ["offline_scoring", "statistics"]
+parquet_compression = "zstd"
+
+[independent]
+minimum_stock_windows = 120
+minimum_market_windows = 24
+return_absolute_tolerance = 0.00000001
+scale_absolute_tolerance = 0.000001
+identity_status_time_exact = true
+
+["identity"]
+expected_security_count = 5453
+exclude_without_observations = ["001235", "300646", "603361", "688688"]
+interval = "[listing,delisting)"
+delisting_rule = "仅在本股票具有合法终止上市/摘牌公告证据时，last_listed_day=max(equity_basic_snapshot_daily.trade_date, equity_daily.trade_date, equity_suspension_daily.trade_date 的最后记录日)，delisting=equity_daily 全市场完整交易日序列中严格大于 last_listed_day 的第一日。"
+source_calendar = "derived/harvest_export_20261130/equity_daily.parquet:distinct(trade_date)"
+source_calendar_day_count = 4105
+source_calendar_first = 20100104
+source_calendar_last = 20261130
+missing_last_day = "缺少某表记录时省略对应 *_last 字段，不构造日期。"
+long_suspended_codes = ["002717", "688121", "688496"]
+long_suspension_delisting = 99999999
+
+["identity"."exclusion_evidence"]
+
+["identity"."exclusion_evidence"."001235"]
+source = "filing:1213502369; 2022-05-26; 首次公开发行A股暂缓发行的公告; finalpage/2022-05-26/1213502369.PDF"
+sid = "CN.EQ.SZSE.001235"
+status = "source_identity_gap"
+reason = "no_observed_market_inputs"
+security_listing_absent = true
+snapshot_rows = 19
+snapshot_non_null_listing_count = 0
+raw_daily_rows = 0
+
+["identity"."exclusion_evidence"."001235"."announcement"]
+origin = "filing"
+date = "2022-05-26"
+title = "首次公开发行A股暂缓发行的公告"
+url = "finalpage/2022-05-26/1213502369.PDF"
+announcement_id = "1213502369"
+
+["identity"."exclusion_evidence"."300646"]
+source = "equity_announcement.parquet:row=12998234,sid=CN.EQ.SZSE.300646; 2017-04-15; 侨源气体：关于公司暂缓首次公开发行股票发行工作公告; http://static.cninfo.com.cn/finalpage/2017-04-15/1203311249.PDF"
+sid = "CN.EQ.SZSE.300646"
+status = "source_identity_gap"
+reason = "no_observed_market_inputs"
+security_listing_absent = true
+snapshot_rows = 45
+snapshot_non_null_listing_count = 0
+raw_daily_rows = 0
+
+["identity"."exclusion_evidence"."300646"."announcement"]
+origin = "equity_announcement"
+date = "2017-04-15"
+title = "侨源气体：关于公司暂缓首次公开发行股票发行工作公告"
+url = "http://static.cninfo.com.cn/finalpage/2017-04-15/1203311249.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 12998234
+sid = "CN.EQ.SZSE.300646"
+
+["identity"."exclusion_evidence"."300646"."official_org_lookup"]
+status = "not_found"
+attempt_id = 2339
+response_asset_id = 4767
+response_sha256 = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+response_items = 0
+
+["identity"."exclusion_evidence"."603361"]
+source = "filing:1217993505; 2023-10-07; 浙江国祥首次公开发行股票并在主板上市暂缓发行公告; finalpage/2023-10-07/1217993505.PDF"
+sid = "CN.EQ.SSE.603361"
+status = "source_identity_gap"
+reason = "no_observed_market_inputs"
+security_listing_absent = true
+snapshot_rows = 240
+snapshot_non_null_listing_count = 0
+raw_daily_rows = 0
+
+["identity"."exclusion_evidence"."603361"."announcement"]
+origin = "filing"
+date = "2023-10-07"
+title = "浙江国祥首次公开发行股票并在主板上市暂缓发行公告"
+url = "finalpage/2023-10-07/1217993505.PDF"
+announcement_id = "1217993505"
+
+["identity"."exclusion_evidence"."688688"]
+source = "filing:1208685811; 2020-11-04; 首次公开发行股票并在科创板上市暂缓上市公告; finalpage/2020-11-04/1208685811.PDF | filing:1208699256; 2020-11-06; 首次公开发行股票并在科创板上市暂缓发行的公告; finalpage/2020-11-06/1208699256.PDF"
+sid = "CN.EQ.SSE.688688"
+status = "source_identity_gap"
+reason = "no_observed_market_inputs"
+security_listing_absent = true
+snapshot_rows = 312
+snapshot_non_null_listing_count = 0
+raw_daily_rows = 0
+
+["identity"."exclusion_evidence"."688688"."announcement"]
+origin = "filing"
+date = "2020-11-04"
+title = "首次公开发行股票并在科创板上市暂缓上市公告"
+url = "finalpage/2020-11-04/1208685811.PDF"
+announcement_id = "1208685811"
+
+["identity"."exclusion_evidence"."688688"."supplemental_announcement"]
+origin = "filing"
+date = "2020-11-06"
+title = "首次公开发行股票并在科创板上市暂缓发行的公告"
+url = "finalpage/2020-11-06/1208699256.PDF"
+announcement_id = "1208699256"
+
+["identity"."code_changes"]
+
+["identity"."code_changes"."001872"]
+old_code = "000022"
+change_date = 20181226
+source = "equity_announcement.parquet:row=1226073,sid=CN.EQ.SZSE.000022; 2018-12-26; 关于公司股票复牌暨变更证券简称和证券代码实施的公告; http://static.cninfo.com.cn/finalpage/2018-12-26/1205690369.PDF"
+annual_evidence_role = "年报核对当前证券代码；生效日期绑定换码实施公告 1205690369，不把重组日期冒充换码证据。"
+
+["identity"."code_changes"."001872"."announcement"]
+origin = "equity_announcement"
+date = "2018-12-26"
+title = "关于公司股票复牌暨变更证券简称和证券代码实施的公告"
+url = "http://static.cninfo.com.cn/finalpage/2018-12-26/1205690369.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 1226073
+sid = "CN.EQ.SZSE.000022"
+
+["identity"."code_changes"."001872"."annual_evidence"]
+
+["identity"."code_changes"."001872"."annual_evidence"."1222992017"]
+announcement_id = "1222992017"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1222992017.txt"
+text_sha256 = "6191404f0ce55f78cb716906691fc268ed01d4d2e3ded13767e7567c3f303235"
+char_start = 6275
+char_end_exclusive = 6307
+quote = "股票简称\n招商港口/招港B\n股票代码\n001872/201872"
+
+["identity"."code_changes"."001914"]
+old_code = "000043"
+change_date = 20191216
+source = "equity_announcement.parquet:row=5960131,sid=CN.EQ.SZSE.000043; 2019-12-16; 关于变更公司证券简称及证券代码的实施公告; http://static.cninfo.com.cn/finalpage/2019-12-16/1207164397.PDF"
+
+["identity"."code_changes"."001914"."announcement"]
+origin = "equity_announcement"
+date = "2019-12-16"
+title = "关于变更公司证券简称及证券代码的实施公告"
+url = "http://static.cninfo.com.cn/finalpage/2019-12-16/1207164397.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 5960131
+sid = "CN.EQ.SZSE.000043"
+
+["identity"."code_changes"."001914"."annual_evidence"]
+
+["identity"."code_changes"."001914"."annual_evidence"."1222816005"]
+announcement_id = "1222816005"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1222816005.txt"
+text_sha256 = "694faf5bea7fd941ad265f31552af08504a1af2773427f71839aa607e10b41c5"
+char_start = 108424
+char_end_exclusive = 108489
+quote = "2019\n年12 月16 日，本公司证券简称由“中航善达”变更为“招商积余”，证券代码由\n“000043”变更为“001914”。"
+
+["identity"."code_changes"."001914"."annual_evidence"."1225009475"]
+announcement_id = "1225009475"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1225009475.txt"
+text_sha256 = "d5ae05cc892d94ce6574fb2ab6c388fc57092fe37389dbf9b1cef691577ed957"
+char_start = 108094
+char_end_exclusive = 108159
+quote = "2019\n年12 月16 日，本公司证券简称由“中航善达”变更为“招商积余”，证券代码由\n“000043”变更为“001914”。"
+
+["identity"."code_changes"."302132"]
+old_code = "300114"
+change_date = 20250217
+source = "filing:1222544408; 2025-02-15; 中航成飞股份有限公司关于变更公司证券简称及证券代码的实施公告; finalpage/2025-02-15/1222544408.PDF"
+
+["identity"."code_changes"."302132"."announcement"]
+origin = "filing"
+date = "2025-02-15"
+title = "中航成飞股份有限公司关于变更公司证券简称及证券代码的实施公告"
+url = "finalpage/2025-02-15/1222544408.PDF"
+announcement_id = "1222544408"
+
+["identity"."code_changes"."302132"."name_interval_evidence"]
+source = "security_name_interval; source_asset_id=1; code=300114; 中航电测 end_date=2025-02-17; 中航成飞 start_date=2025-02-17"
+disclosure_date = "2025-02-15"
+effective_date = 20250217
+
+["identity"."boundary_overrides"]
+
+["identity"."boundary_overrides"."000004"]
+delisting = 20260714
+source = "filing:1225421817; 2026-07-14; 关于股票终止上市暨摘牌公告; finalpage/2026-07-14/1225421817.PDF | filing:1223381901 and filing:1225208850; parsed_document 中公司上市以来业务变化明确 1990-12-01 在深圳证券交易所挂牌上市。"
+sid = "CN.EQ.SZSE.000004"
+last_listed_day = 20260713
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260622
+daily_last = 20260713
+suspension_last = 20260623
+listing = 19901201
+listing_source = "filing:1223381901 and filing:1225208850; parsed_document 中公司上市以来业务变化明确 1990-12-01 在深圳证券交易所挂牌上市。"
+
+["identity"."boundary_overrides"."000004"."termination"]
+origin = "filing"
+date = "2026-07-14"
+title = "关于股票终止上市暨摘牌公告"
+url = "finalpage/2026-07-14/1225421817.PDF"
+announcement_id = "1225421817"
+
+["identity"."boundary_overrides"."000004"."annual_evidence"]
+
+["identity"."boundary_overrides"."000004"."annual_evidence"."1223381901"]
+announcement_id = "1223381901"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1223381901.txt"
+text_sha256 = "b2c034592c66941d5783dc4db6e9833e15501d6e66e160f2e81fc1789be1bb9c"
+char_start = 4327
+char_end_exclusive = 4355
+quote = "1990 年12 月1 日，公司在深圳证券交易所挂牌上市"
+
+["identity"."boundary_overrides"."000004"."annual_evidence"."1225208850"]
+announcement_id = "1225208850"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1225208850.txt"
+text_sha256 = "0e2eb0c77340cf5f9aef9f916d353ad3b834153f6288912592d38302b6d99d97"
+char_start = 4301
+char_end_exclusive = 4329
+quote = "1990 年12 月1 日，公司在深圳证券交易所挂牌上市"
+
+["identity"."boundary_overrides"."000005"]
+delisting = 20240426
+source = "filing:1219817895; 2024-04-26; 关于股票终止上市暨摘牌的公告; finalpage/2024-04-26/1219817895.PDF"
+sid = "CN.EQ.SZSE.000005"
+last_listed_day = 20240425
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240425
+daily_last = 20240305
+suspension_last = 20240425
+
+["identity"."boundary_overrides"."000005"."termination"]
+origin = "filing"
+date = "2024-04-26"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-04-26/1219817895.PDF"
+announcement_id = "1219817895"
+
+["identity"."boundary_overrides"."000016"]
+delisting = 20261023
+source = "equity_announcement.parquet:row=2060827,sid=CN.EQ.SZSE.000016; 2026-10-23; 关于股票终止上市暨摘牌的公告; http://static.cninfo.com.cn/finalpage/2026-10-23/1225615607.PDF"
+sid = "CN.EQ.SZSE.000016"
+last_listed_day = 20261022
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20261022
+daily_last = 20260903
+suspension_last = 20261022
+
+["identity"."boundary_overrides"."000016"."termination"]
+origin = "equity_announcement"
+date = "2026-10-23"
+title = "关于股票终止上市暨摘牌的公告"
+url = "http://static.cninfo.com.cn/finalpage/2026-10-23/1225615607.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 2060827
+sid = "CN.EQ.SZSE.000016"
+
+["identity"."boundary_overrides"."000018"]
+delisting = 20200107
+source = "filing:1207228526; 2020-01-07; 关于公司股票终止上市并摘牌的公告; finalpage/2020-01-07/1207228526.PDF | company_industry_interval(source_asset_id=22108,source_row_number=3709,valid_from=1992-06-16) + equity_disclosure_schedule(CN.EQ.SZSE.000018,end_date=1992-06-30,actual_date=1992-08-29)；纠正 security/listing snapshot 的较晚错误日期。"
+sid = "CN.EQ.SZSE.000018"
+last_listed_day = 20200106
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+daily_last = 20200106
+suspension_last = 20191125
+listing = 19920616
+listing_source = "company_industry_interval(source_asset_id=22108,source_row_number=3709,valid_from=1992-06-16) + equity_disclosure_schedule(CN.EQ.SZSE.000018,end_date=1992-06-30,actual_date=1992-08-29)；纠正 security/listing snapshot 的较晚错误日期。"
+
+["identity"."boundary_overrides"."000018"."termination"]
+origin = "filing"
+date = "2020-01-07"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2020-01-07/1207228526.PDF"
+announcement_id = "1207228526"
+
+["identity"."boundary_overrides"."000018"."industry_listing_evidence"]
+source_asset_id = 22108
+archive_asset_id = 22109
+source_row_number = 3709
+member_sid = "CN.EQ.SZSE.000018"
+valid_from = "1992-06-16"
+source_level = 2
+
+["identity"."boundary_overrides"."000018"."schedule_evidence"]
+source_file = "derived/harvest_export_20261130/equity_disclosure_schedule.parquet"
+sid = "CN.EQ.SZSE.000018"
+end_date = "1992-06-30"
+actual_date = "1992-08-29"
+ann_date = "1992-08-28"
+
+["identity"."boundary_overrides"."000023"]
+delisting = 20240902
+source = "filing:1221092726; 2024-09-02; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-09-02/1221092726.PDF"
+sid = "CN.EQ.SZSE.000023"
+last_listed_day = 20240830
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240830
+daily_last = 20240724
+suspension_last = 20240830
+
+["identity"."boundary_overrides"."000023"."termination"]
+origin = "filing"
+date = "2024-09-02"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-09-02/1221092726.PDF"
+announcement_id = "1221092726"
+
+["identity"."boundary_overrides"."000038"]
+delisting = 20230712
+source = "filing:1217029890; 2023-06-10; 关于收到股票终止上市决定的公告; finalpage/2023-06-10/1217029890.PDF | filing:1217029891..1217237038 (8 股份退市整理期系列公告，逐项 ID 见 retirement_period_announcements)"
+sid = "CN.EQ.SZSE.000038"
+last_listed_day = 20230711
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230616
+daily_last = 20230711
+suspension_last = 20230619
+terminal_evidence_note = "经核定：以收到终止上市决定公告 1217029890 及对应退市整理期系列公告确认股票终止上市，再由三表完整状态推定排除上界。"
+
+["identity"."boundary_overrides"."000038"."termination"]
+origin = "filing"
+date = "2023-06-10"
+title = "关于收到股票终止上市决定的公告"
+url = "finalpage/2023-06-10/1217029890.PDF"
+announcement_id = "1217029890"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"]
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217029891"]
+origin = "filing"
+date = "2023-06-10"
+title = "关于公司股票进入退市整理期交易的公告"
+url = "finalpage/2023-06-10/1217029891.PDF"
+announcement_id = "1217029891"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217085441"]
+origin = "filing"
+date = "2023-06-19"
+title = "关于公司股票进入退市整理期交易首日的风险提示公告"
+url = "finalpage/2023-06-19/1217085441.PDF"
+announcement_id = "1217085441"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217141276"]
+origin = "filing"
+date = "2023-06-27"
+title = "关于公司股票进入退市整理期交易的第二次风险提示公告"
+url = "finalpage/2023-06-27/1217141276.PDF"
+announcement_id = "1217141276"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217202785"]
+origin = "filing"
+date = "2023-07-04"
+title = "关于公司股票进入退市整理期交易的第三次风险提示公告"
+url = "finalpage/2023-07-04/1217202785.PDF"
+announcement_id = "1217202785"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217208868"]
+origin = "filing"
+date = "2023-07-05"
+title = "关于公司股票进入退市整理期交易的第四次风险提示公告"
+url = "finalpage/2023-07-05/1217208868.PDF"
+announcement_id = "1217208868"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217219465"]
+origin = "filing"
+date = "2023-07-06"
+title = "关于公司股票进入退市整理期交易的第五次风险提示公告"
+url = "finalpage/2023-07-06/1217219465.PDF"
+announcement_id = "1217219465"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217227854"]
+origin = "filing"
+date = "2023-07-07"
+title = "关于公司股票进入退市整理期交易的第六次风险提示公告"
+url = "finalpage/2023-07-07/1217227854.PDF"
+announcement_id = "1217227854"
+
+["identity"."boundary_overrides"."000038"."retirement_period_announcements"."1217237038"]
+origin = "filing"
+date = "2023-07-10"
+title = "关于公司股票进入退市整理期交易的第七次风险提示公告"
+url = "finalpage/2023-07-10/1217237038.PDF"
+announcement_id = "1217237038"
+
+["identity"."boundary_overrides"."000040"]
+delisting = 20250430
+source = "filing:1223405429; 2025-04-30; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-04-30/1223405429.PDF"
+sid = "CN.EQ.SZSE.000040"
+last_listed_day = 20250429
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250429
+daily_last = 20250331
+suspension_last = 20250429
+
+["identity"."boundary_overrides"."000040"."termination"]
+origin = "filing"
+date = "2025-04-30"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-04-30/1223405429.PDF"
+announcement_id = "1223405429"
+
+["identity"."boundary_overrides"."000046"]
+delisting = 20240207
+source = "filing:1219111695; 2024-02-07; 股票终止上市暨摘牌公告; finalpage/2024-02-07/1219111695.PDF"
+sid = "CN.EQ.SZSE.000046"
+last_listed_day = 20240206
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240206
+daily_last = 20231227
+suspension_last = 20240206
+
+["identity"."boundary_overrides"."000046"."termination"]
+origin = "filing"
+date = "2024-02-07"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2024-02-07/1219111695.PDF"
+announcement_id = "1219111695"
+
+["identity"."boundary_overrides"."000150"]
+delisting = 20230609
+source = "filing:1217022522; 2023-06-09; 关于股票终止上市暨摘牌的公告; finalpage/2023-06-09/1217022522.PDF"
+sid = "CN.EQ.SZSE.000150"
+last_listed_day = 20230608
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230608
+daily_last = 20230427
+suspension_last = 20230608
+
+["identity"."boundary_overrides"."000150"."termination"]
+origin = "filing"
+date = "2023-06-09"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-09/1217022522.PDF"
+announcement_id = "1217022522"
+
+["identity"."boundary_overrides"."000413"]
+delisting = 20241011
+source = "filing:1221359894; 2024-10-11; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-10-11/1221359894.PDF"
+sid = "CN.EQ.SZSE.000413"
+last_listed_day = 20241010
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20241010
+daily_last = 20240814
+suspension_last = 20241010
+
+["identity"."boundary_overrides"."000413"."termination"]
+origin = "filing"
+date = "2024-10-11"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-10-11/1221359894.PDF"
+announcement_id = "1221359894"
+
+["identity"."boundary_overrides"."000416"]
+delisting = 20240605
+source = "filing:1220247240; 2024-06-04; 股票终止上市暨摘牌公告; finalpage/2024-06-04/1220247240.PDF"
+sid = "CN.EQ.SZSE.000416"
+last_listed_day = 20240604
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240604
+daily_last = 20240424
+suspension_last = 20240604
+
+["identity"."boundary_overrides"."000416"."termination"]
+origin = "filing"
+date = "2024-06-04"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2024-06-04/1220247240.PDF"
+announcement_id = "1220247240"
+
+["identity"."boundary_overrides"."000502"]
+delisting = 20220627
+source = "filing:1213819024; 2022-06-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-27/1213819024.PDF"
+sid = "CN.EQ.SZSE.000502"
+last_listed_day = 20220624
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220602
+daily_last = 20220624
+suspension_last = 20220606
+
+["identity"."boundary_overrides"."000502"."termination"]
+origin = "filing"
+date = "2022-06-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-27/1213819024.PDF"
+announcement_id = "1213819024"
+
+["identity"."boundary_overrides"."000540"]
+delisting = 20230630
+source = "filing:1217155324; 2023-06-29; 关于股票终止上市暨摘牌的公告; finalpage/2023-06-29/1217155324.PDF"
+sid = "CN.EQ.SZSE.000540"
+last_listed_day = 20230629
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230629
+daily_last = 20230518
+suspension_last = 20230629
+
+["identity"."boundary_overrides"."000540"."termination"]
+origin = "filing"
+date = "2023-06-29"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-29/1217155324.PDF"
+announcement_id = "1217155324"
+
+["identity"."boundary_overrides"."000584"]
+delisting = 20250711
+source = "filing:1224131634; 2025-07-11; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-07-11/1224131634.PDF"
+sid = "CN.EQ.SZSE.000584"
+last_listed_day = 20250710
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250619
+daily_last = 20250710
+suspension_last = 20250620
+
+["identity"."boundary_overrides"."000584"."termination"]
+origin = "filing"
+date = "2025-07-11"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-11/1224131634.PDF"
+announcement_id = "1224131634"
+
+["identity"."boundary_overrides"."000585"]
+delisting = 20220524
+source = "filing:1213463018; 2022-05-24; 关于公司A股股票终止上市暨摘牌的公告; finalpage/2022-05-24/1213463018.PDF"
+sid = "CN.EQ.SZSE.000585"
+last_listed_day = 20220523
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220427
+daily_last = 20220523
+suspension_last = 20220428
+
+["identity"."boundary_overrides"."000585"."termination"]
+origin = "filing"
+date = "2022-05-24"
+title = "关于公司A股股票终止上市暨摘牌的公告"
+url = "finalpage/2022-05-24/1213463018.PDF"
+announcement_id = "1213463018"
+
+["identity"."boundary_overrides"."000587"]
+delisting = 20230403
+source = "filing:1216304351; 2023-04-03; 关于股票终止上市暨摘牌的公告; finalpage/2023-04-03/1216304351.PDF"
+sid = "CN.EQ.SZSE.000587"
+last_listed_day = 20230331
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230331
+daily_last = 20230202
+suspension_last = 20230331
+
+["identity"."boundary_overrides"."000587"."termination"]
+origin = "filing"
+date = "2023-04-03"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-04-03/1216304351.PDF"
+announcement_id = "1216304351"
+
+["identity"."boundary_overrides"."000606"]
+delisting = 20230706
+source = "filing:1217217338; 2023-07-06; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-06/1217217338.PDF"
+sid = "CN.EQ.SZSE.000606"
+last_listed_day = 20230705
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230612
+daily_last = 20230705
+suspension_last = 20230613
+
+["identity"."boundary_overrides"."000606"."termination"]
+origin = "filing"
+date = "2023-07-06"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-06/1217217338.PDF"
+announcement_id = "1217217338"
+
+["identity"."boundary_overrides"."000611"]
+delisting = 20220628
+source = "filing:1213835900; 2022-06-28; 股票终止上市暨摘牌的公告; finalpage/2022-06-28/1213835900.PDF"
+sid = "CN.EQ.SZSE.000611"
+last_listed_day = 20220627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220606
+daily_last = 20220627
+suspension_last = 20220607
+
+["identity"."boundary_overrides"."000611"."termination"]
+origin = "filing"
+date = "2022-06-28"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-28/1213835900.PDF"
+announcement_id = "1213835900"
+
+["identity"."boundary_overrides"."000613"]
+delisting = 20220629
+source = "filing:1213855268; 2022-06-29; 股票终止上市暨摘牌的公告; finalpage/2022-06-29/1213855268.PDF"
+sid = "CN.EQ.SZSE.000613"
+last_listed_day = 20220628
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220607
+daily_last = 20220628
+suspension_last = 20220608
+
+["identity"."boundary_overrides"."000613"."termination"]
+origin = "filing"
+date = "2022-06-29"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-29/1213855268.PDF"
+announcement_id = "1213855268"
+
+["identity"."boundary_overrides"."000616"]
+delisting = 20230823
+source = "filing:1217597521; 2023-08-22; 2023-089：关于股票被终止上市暨摘牌的公告; finalpage/2023-08-22/1217597521.PDF"
+sid = "CN.EQ.SZSE.000616"
+last_listed_day = 20230822
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230822
+daily_last = 20230613
+suspension_last = 20230822
+
+["identity"."boundary_overrides"."000616"."termination"]
+origin = "filing"
+date = "2023-08-22"
+title = "2023-089：关于股票被终止上市暨摘牌的公告"
+url = "finalpage/2023-08-22/1217597521.PDF"
+announcement_id = "1217597521"
+
+["identity"."boundary_overrides"."000622"]
+delisting = 20250716
+source = "filing:1224177430; 2025-07-16; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-07-16/1224177430.PDF"
+sid = "CN.EQ.SZSE.000622"
+last_listed_day = 20250715
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250624
+daily_last = 20250715
+suspension_last = 20250625
+
+["identity"."boundary_overrides"."000622"."termination"]
+origin = "filing"
+date = "2025-07-16"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-16/1224177430.PDF"
+announcement_id = "1224177430"
+
+["identity"."boundary_overrides"."000627"]
+delisting = 20250930
+source = "filing:1224686427; 2025-09-29; 2025-065-关于股票终止上市暨摘牌的公告; finalpage/2025-09-29/1224686427.PDF"
+sid = "CN.EQ.SZSE.000627"
+last_listed_day = 20250929
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250929
+daily_last = 20250813
+suspension_last = 20250929
+
+["identity"."boundary_overrides"."000627"."termination"]
+origin = "filing"
+date = "2025-09-29"
+title = "2025-065-关于股票终止上市暨摘牌的公告"
+url = "finalpage/2025-09-29/1224686427.PDF"
+announcement_id = "1224686427"
+
+["identity"."boundary_overrides"."000638"]
+delisting = 20260603
+source = "filing:1225347133; 2026-06-03; 关于股票终止上市暨摘牌公告; finalpage/2026-06-03/1225347133.PDF"
+sid = "CN.EQ.SZSE.000638"
+last_listed_day = 20260602
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260602
+daily_last = 20260413
+suspension_last = 20260602
+
+["identity"."boundary_overrides"."000638"."termination"]
+origin = "filing"
+date = "2026-06-03"
+title = "关于股票终止上市暨摘牌公告"
+url = "finalpage/2026-06-03/1225347133.PDF"
+announcement_id = "1225347133"
+
+["identity"."boundary_overrides"."000662"]
+delisting = 20210412
+source = "filing:1209666517; 2021-04-12; 关于公司股票终止上市并摘牌的公告; finalpage/2021-04-12/1209666517.PDF"
+sid = "CN.EQ.SZSE.000662"
+last_listed_day = 20210409
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210225
+daily_last = 20210409
+suspension_last = 20210226
+
+["identity"."boundary_overrides"."000662"."termination"]
+origin = "filing"
+date = "2021-04-12"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2021-04-12/1209666517.PDF"
+announcement_id = "1209666517"
+
+["identity"."boundary_overrides"."000666"]
+delisting = 20231026
+source = "filing:1218139465; 2023-10-25; 关于股票终止上市暨摘牌的公告; finalpage/2023-10-25/1218139465.PDF"
+sid = "CN.EQ.SZSE.000666"
+last_listed_day = 20231025
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20231025
+daily_last = 20230831
+suspension_last = 20231025
+
+["identity"."boundary_overrides"."000666"."termination"]
+origin = "filing"
+date = "2023-10-25"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-10-25/1218139465.PDF"
+announcement_id = "1218139465"
+
+["identity"."boundary_overrides"."000667"]
+delisting = 20230714
+source = "filing:1217282700; 2023-07-13; 关于股票终止上市暨摘牌的公告; finalpage/2023-07-13/1217282700.PDF"
+sid = "CN.EQ.SZSE.000667"
+last_listed_day = 20230713
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230713
+daily_last = 20230525
+suspension_last = 20230713
+
+["identity"."boundary_overrides"."000667"."termination"]
+origin = "filing"
+date = "2023-07-13"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-13/1217282700.PDF"
+announcement_id = "1217282700"
+
+["identity"."boundary_overrides"."000671"]
+delisting = 20230816
+source = "filing:1217533679; 2023-08-15; 关于股票被终止上市暨摘牌的公告; finalpage/2023-08-15/1217533679.PDF"
+sid = "CN.EQ.SZSE.000671"
+last_listed_day = 20230815
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230815
+daily_last = 20230609
+suspension_last = 20230815
+
+["identity"."boundary_overrides"."000671"."termination"]
+origin = "filing"
+date = "2023-08-15"
+title = "关于股票被终止上市暨摘牌的公告"
+url = "finalpage/2023-08-15/1217533679.PDF"
+announcement_id = "1217533679"
+
+["identity"."boundary_overrides"."000673"]
+delisting = 20220704
+source = "filing:1213918537; 2022-07-04; 股票终止上市暨摘牌的公告; finalpage/2022-07-04/1213918537.PDF"
+sid = "CN.EQ.SZSE.000673"
+last_listed_day = 20220701
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220610
+daily_last = 20220701
+suspension_last = 20220613
+
+["identity"."boundary_overrides"."000673"."termination"]
+origin = "filing"
+date = "2022-07-04"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2022-07-04/1213918537.PDF"
+announcement_id = "1213918537"
+
+["identity"."boundary_overrides"."000687"]
+delisting = 20220617
+source = "filing:1213732319; 2022-06-17; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-17/1213732319.PDF"
+sid = "CN.EQ.SZSE.000687"
+last_listed_day = 20220616
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220525
+daily_last = 20220616
+suspension_last = 20220526
+
+["identity"."boundary_overrides"."000687"."termination"]
+origin = "filing"
+date = "2022-06-17"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-17/1213732319.PDF"
+announcement_id = "1213732319"
+
+["identity"."boundary_overrides"."000732"]
+delisting = 20230804
+source = "filing:1217453842; 2023-08-03; 关于股票终止上市暨摘牌的公告; finalpage/2023-08-03/1217453842.PDF"
+sid = "CN.EQ.SZSE.000732"
+last_listed_day = 20230803
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230803
+daily_last = 20230602
+suspension_last = 20230803
+
+["identity"."boundary_overrides"."000732"."termination"]
+origin = "filing"
+date = "2023-08-03"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-08-03/1217453842.PDF"
+announcement_id = "1217453842"
+
+["identity"."boundary_overrides"."000760"]
+delisting = 20210723
+source = "filing:1210550625; 2021-07-23; 关于公司股票终止上市并摘牌的公告; finalpage/2021-07-23/1210550625.PDF"
+sid = "CN.EQ.SZSE.000760"
+last_listed_day = 20210722
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210609
+daily_last = 20210722
+suspension_last = 20200703
+
+["identity"."boundary_overrides"."000760"."termination"]
+origin = "filing"
+date = "2021-07-23"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2021-07-23/1210550625.PDF"
+announcement_id = "1210550625"
+
+["identity"."boundary_overrides"."000780"]
+delisting = 20220124
+source = "filing:1212228237; 2022-01-21; 关于公司股票终止上市并摘牌的公告; finalpage/2022-01-21/1212228237.PDF"
+sid = "CN.EQ.SZSE.000780"
+last_listed_day = 20220121
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220121
+daily_last = 20211216
+suspension_last = 20220121
+
+["identity"."boundary_overrides"."000780"."termination"]
+origin = "filing"
+date = "2022-01-21"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2022-01-21/1212228237.PDF"
+announcement_id = "1212228237"
+
+["identity"."boundary_overrides"."000806"]
+delisting = 20230706
+source = "filing:1217219191; 2023-07-06; 关于公司股票终止上市暨摘牌公告; finalpage/2023-07-06/1217219191.PDF"
+sid = "CN.EQ.SZSE.000806"
+last_listed_day = 20230705
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230612
+daily_last = 20230705
+suspension_last = 20230613
+
+["identity"."boundary_overrides"."000806"."termination"]
+origin = "filing"
+date = "2023-07-06"
+title = "关于公司股票终止上市暨摘牌公告"
+url = "finalpage/2023-07-06/1217219191.PDF"
+announcement_id = "1217219191"
+
+["identity"."boundary_overrides"."000835"]
+delisting = 20220523
+source = "filing:1213439898; 2022-05-23; 关于公司股票整理期结束暨摘牌后续有关事项安排的公告; finalpage/2022-05-23/1213439898.PDF"
+sid = "CN.EQ.SZSE.000835"
+last_listed_day = 20220520
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220426
+daily_last = 20220520
+suspension_last = 20220427
+
+["identity"."boundary_overrides"."000835"."termination"]
+origin = "filing"
+date = "2022-05-23"
+title = "关于公司股票整理期结束暨摘牌后续有关事项安排的公告"
+url = "finalpage/2022-05-23/1213439898.PDF"
+announcement_id = "1213439898"
+
+["identity"."boundary_overrides"."000836"]
+delisting = 20240812
+source = "filing:1220835453; 2024-08-12; 关于股票终止上市暨摘牌的公告; finalpage/2024-08-12/1220835453.PDF"
+sid = "CN.EQ.SZSE.000836"
+last_listed_day = 20240809
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240809
+daily_last = 20240617
+suspension_last = 20240809
+
+["identity"."boundary_overrides"."000836"."termination"]
+origin = "filing"
+date = "2024-08-12"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-12/1220835453.PDF"
+announcement_id = "1220835453"
+
+["identity"."boundary_overrides"."000851"]
+delisting = 20251111
+source = "filing:1224797210; 2025-11-11; 股票终止上市暨摘牌公告; finalpage/2025-11-11/1224797210.PDF"
+sid = "CN.EQ.SZSE.000851"
+last_listed_day = 20251110
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20251110
+daily_last = 20250926
+suspension_last = 20251110
+
+["identity"."boundary_overrides"."000851"."termination"]
+origin = "filing"
+date = "2025-11-11"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2025-11-11/1224797210.PDF"
+announcement_id = "1224797210"
+
+["identity"."boundary_overrides"."000861"]
+delisting = 20240918
+source = "filing:1221225221; 2024-09-18; 关于股票终止上市暨摘牌的公告; finalpage/2024-09-18/1221225221.PDF"
+sid = "CN.EQ.SZSE.000861"
+last_listed_day = 20240913
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240913
+daily_last = 20240805
+suspension_last = 20240913
+
+["identity"."boundary_overrides"."000861"."termination"]
+origin = "filing"
+date = "2024-09-18"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-09-18/1221225221.PDF"
+announcement_id = "1221225221"
+
+["identity"."boundary_overrides"."000918"]
+delisting = 20230728
+source = "filing:1217395193; 2023-07-27; 关于股票终止上市暨摘牌的公告; finalpage/2023-07-27/1217395193.PDF"
+sid = "CN.EQ.SZSE.000918"
+last_listed_day = 20230727
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230727
+daily_last = 20230531
+suspension_last = 20230727
+
+["identity"."boundary_overrides"."000918"."termination"]
+origin = "filing"
+date = "2023-07-27"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-27/1217395193.PDF"
+announcement_id = "1217395193"
+
+["identity"."boundary_overrides"."000939"]
+delisting = 20201217
+source = "filing:1208918394; 2020-12-17; 关于公司股票终止上市并摘牌的公告; finalpage/2020-12-17/1208918394.PDF"
+sid = "CN.EQ.SZSE.000939"
+last_listed_day = 20201216
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20201104
+daily_last = 20201216
+suspension_last = 20190510
+
+["identity"."boundary_overrides"."000939"."termination"]
+origin = "filing"
+date = "2020-12-17"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2020-12-17/1208918394.PDF"
+announcement_id = "1208918394"
+
+["identity"."boundary_overrides"."000961"]
+delisting = 20240711
+source = "filing:1220587654; 2024-07-10; 关于股票终止上市暨摘牌的公告; finalpage/2024-07-10/1220587654.PDF"
+sid = "CN.EQ.SZSE.000961"
+last_listed_day = 20240710
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240710
+daily_last = 20240508
+suspension_last = 20240710
+
+["identity"."boundary_overrides"."000961"."termination"]
+origin = "filing"
+date = "2024-07-10"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-10/1220587654.PDF"
+announcement_id = "1220587654"
+
+["identity"."boundary_overrides"."000971"]
+delisting = 20240724
+source = "filing:1220712110; 2024-07-24; 关于股票终止上市暨摘牌的公告; finalpage/2024-07-24/1220712110.PDF"
+sid = "CN.EQ.SZSE.000971"
+last_listed_day = 20240723
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240723
+daily_last = 20240604
+suspension_last = 20240723
+
+["identity"."boundary_overrides"."000971"."termination"]
+origin = "filing"
+date = "2024-07-24"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-24/1220712110.PDF"
+announcement_id = "1220712110"
+
+["identity"."boundary_overrides"."000976"]
+delisting = 20240827
+source = "filing:1220989424; 2024-08-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-27/1220989424.PDF"
+sid = "CN.EQ.SZSE.000976"
+last_listed_day = 20240826
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240826
+daily_last = 20240725
+suspension_last = 20240826
+
+["identity"."boundary_overrides"."000976"."termination"]
+origin = "filing"
+date = "2024-08-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-27/1220989424.PDF"
+announcement_id = "1220989424"
+
+["identity"."boundary_overrides"."000982"]
+delisting = 20240812
+source = "filing:1220834928; 2024-08-12; 宁夏中银绒业股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2024-08-12/1220834928.PDF"
+sid = "CN.EQ.SZSE.000982"
+last_listed_day = 20240809
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240809
+daily_last = 20240621
+suspension_last = 20240809
+
+["identity"."boundary_overrides"."000982"."termination"]
+origin = "filing"
+date = "2024-08-12"
+title = "宁夏中银绒业股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-12/1220834928.PDF"
+announcement_id = "1220834928"
+
+["identity"."boundary_overrides"."000996"]
+delisting = 20240628
+source = "filing:1220484670; 2024-06-28; 关于股票终止上市暨摘牌的公告; finalpage/2024-06-28/1220484670.PDF"
+sid = "CN.EQ.SZSE.000996"
+last_listed_day = 20240627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240605
+daily_last = 20240627
+suspension_last = 20240606
+
+["identity"."boundary_overrides"."000996"."termination"]
+origin = "filing"
+date = "2024-06-28"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-28/1220484670.PDF"
+announcement_id = "1220484670"
+
+["identity"."boundary_overrides"."002002"]
+delisting = 20240318
+source = "filing:1219310830; 2024-03-18; 鸿达兴业股份有限公司关于公司股票和可转换公司债券终止上市暨摘牌的公告; finalpage/2024-03-18/1219310830.PDF"
+sid = "CN.EQ.SZSE.002002"
+last_listed_day = 20240315
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240315
+daily_last = 20240118
+suspension_last = 20240315
+
+["identity"."boundary_overrides"."002002"."termination"]
+origin = "filing"
+date = "2024-03-18"
+title = "鸿达兴业股份有限公司关于公司股票和可转换公司债券终止上市暨摘牌的公告"
+url = "finalpage/2024-03-18/1219310830.PDF"
+announcement_id = "1219310830"
+
+["identity"."boundary_overrides"."002013"]
+delisting = 20230317
+source = "filing:1216135561; 2023-03-17; 关于公司股票终止上市并摘牌的公告; finalpage/2023-03-17/1216135561.PDF"
+sid = "CN.EQ.SZSE.002013"
+last_listed_day = 20230316
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230316
+daily_last = 20230207
+suspension_last = 20230316
+
+["identity"."boundary_overrides"."002013"."termination"]
+origin = "filing"
+date = "2023-03-17"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2023-03-17/1216135561.PDF"
+announcement_id = "1216135561"
+
+["identity"."boundary_overrides"."002071"]
+delisting = 20210507
+source = "filing:1209933842; 2021-05-07; 关于公司股票终止上市并摘牌的公告; finalpage/2021-05-07/1209933842.PDF"
+sid = "CN.EQ.SZSE.002071"
+last_listed_day = 20210506
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210319
+daily_last = 20210506
+suspension_last = 20210322
+
+["identity"."boundary_overrides"."002071"."termination"]
+origin = "filing"
+date = "2021-05-07"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2021-05-07/1209933842.PDF"
+announcement_id = "1209933842"
+
+["identity"."boundary_overrides"."002087"]
+delisting = 20240628
+source = "filing:1220484671; 2024-06-28; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-06-28/1220484671.PDF"
+sid = "CN.EQ.SZSE.002087"
+last_listed_day = 20240627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240605
+daily_last = 20240627
+suspension_last = 20240606
+
+["identity"."boundary_overrides"."002087"."termination"]
+origin = "filing"
+date = "2024-06-28"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-28/1220484671.PDF"
+announcement_id = "1220484671"
+
+["identity"."boundary_overrides"."002089"]
+delisting = 20240418
+source = "filing:1219646250; 2024-04-18; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-04-18/1219646250.PDF"
+sid = "CN.EQ.SZSE.002089"
+last_listed_day = 20240417
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240325
+daily_last = 20240417
+suspension_last = 20240326
+
+["identity"."boundary_overrides"."002089"."termination"]
+origin = "filing"
+date = "2024-04-18"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-04-18/1219646250.PDF"
+announcement_id = "1219646250"
+
+["identity"."boundary_overrides"."002113"]
+delisting = 20230811
+source = "filing:1217511342; 2023-08-11; 关于股票终止上市暨摘牌的公告; finalpage/2023-08-11/1217511342.PDF"
+sid = "CN.EQ.SZSE.002113"
+last_listed_day = 20230810
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230810
+daily_last = 20230612
+suspension_last = 20230810
+
+["identity"."boundary_overrides"."002113"."termination"]
+origin = "filing"
+date = "2023-08-11"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-08-11/1217511342.PDF"
+announcement_id = "1217511342"
+
+["identity"."boundary_overrides"."002118"]
+delisting = 20230804
+source = "filing:1217460135; 2023-08-04; 关于 股票终止上市暨摘牌的公告; finalpage/2023-08-04/1217460135.PDF"
+sid = "CN.EQ.SZSE.002118"
+last_listed_day = 20230803
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230803
+daily_last = 20230615
+suspension_last = 20230803
+
+["identity"."boundary_overrides"."002118"."termination"]
+origin = "filing"
+date = "2023-08-04"
+title = "关于 股票终止上市暨摘牌的公告"
+url = "finalpage/2023-08-04/1217460135.PDF"
+announcement_id = "1217460135"
+
+["identity"."boundary_overrides"."002147"]
+delisting = 20220623
+source = "filing:1213791796; 2022-06-23; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-23/1213791796.PDF"
+sid = "CN.EQ.SZSE.002147"
+last_listed_day = 20220622
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220531
+daily_last = 20220622
+suspension_last = 20220601
+
+["identity"."boundary_overrides"."002147"."termination"]
+origin = "filing"
+date = "2022-06-23"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-23/1213791796.PDF"
+announcement_id = "1213791796"
+
+["identity"."boundary_overrides"."002220"]
+delisting = 20200811
+source = "filing:1208147811; 2020-08-11; 关于公司股票终止上市并摘牌的公告; finalpage/2020-08-11/1208147811.PDF"
+sid = "CN.EQ.SZSE.002220"
+last_listed_day = 20200810
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200629
+daily_last = 20200810
+suspension_last = 20200630
+
+["identity"."boundary_overrides"."002220"."termination"]
+origin = "filing"
+date = "2020-08-11"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2020-08-11/1208147811.PDF"
+announcement_id = "1208147811"
+
+["identity"."boundary_overrides"."002231"]
+delisting = 20260327
+source = "filing:1225037517; 2026-03-27; 股票终止上市暨摘牌公告; finalpage/2026-03-27/1225037517.PDF"
+sid = "CN.EQ.SZSE.002231"
+last_listed_day = 20260326
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260326
+daily_last = 20260129
+suspension_last = 20260326
+
+["identity"."boundary_overrides"."002231"."termination"]
+origin = "filing"
+date = "2026-03-27"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2026-03-27/1225037517.PDF"
+announcement_id = "1225037517"
+
+["identity"."boundary_overrides"."002260"]
+delisting = 20220617
+source = "filing:1213733389; 2022-06-17; 关于公司股票终止上市并摘牌的公告; finalpage/2022-06-17/1213733389.PDF"
+sid = "CN.EQ.SZSE.002260"
+last_listed_day = 20220616
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220429
+daily_last = 20220616
+suspension_last = 20220429
+
+["identity"."boundary_overrides"."002260"."termination"]
+origin = "filing"
+date = "2022-06-17"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2022-06-17/1213733389.PDF"
+announcement_id = "1213733389"
+
+["identity"."boundary_overrides"."002280"]
+delisting = 20240816
+source = "filing:1220882867; 2024-08-16; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-16/1220882867.PDF"
+sid = "CN.EQ.SZSE.002280"
+last_listed_day = 20240815
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240815
+daily_last = 20240626
+suspension_last = 20240815
+
+["identity"."boundary_overrides"."002280"."termination"]
+origin = "filing"
+date = "2024-08-16"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-16/1220882867.PDF"
+announcement_id = "1220882867"
+
+["identity"."boundary_overrides"."002288"]
+delisting = 20240819
+source = "filing:1220895149; 2024-08-19; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-19/1220895149.PDF"
+sid = "CN.EQ.SZSE.002288"
+last_listed_day = 20240816
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240816
+daily_last = 20240626
+suspension_last = 20240816
+
+["identity"."boundary_overrides"."002288"."termination"]
+origin = "filing"
+date = "2024-08-19"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-19/1220895149.PDF"
+announcement_id = "1220895149"
+
+["identity"."boundary_overrides"."002308"]
+delisting = 20240927
+source = "filing:1221305483; 2024-09-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-09-27/1221305483.PDF"
+sid = "CN.EQ.SZSE.002308"
+last_listed_day = 20240926
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240926
+daily_last = 20240822
+suspension_last = 20240926
+
+["identity"."boundary_overrides"."002308"."termination"]
+origin = "filing"
+date = "2024-09-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-09-27/1221305483.PDF"
+announcement_id = "1221305483"
+
+["identity"."boundary_overrides"."002325"]
+delisting = 20240815
+source = "filing:1220873231; 2024-08-15; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-15/1220873231.PDF"
+sid = "CN.EQ.SZSE.002325"
+last_listed_day = 20240814
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240814
+daily_last = 20240628
+suspension_last = 20240814
+
+["identity"."boundary_overrides"."002325"."termination"]
+origin = "filing"
+date = "2024-08-15"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-15/1220873231.PDF"
+announcement_id = "1220873231"
+
+["identity"."boundary_overrides"."002336"]
+delisting = 20250704
+source = "filing:1224072001; 2025-07-04; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-07-04/1224072001.PDF"
+sid = "CN.EQ.SZSE.002336"
+last_listed_day = 20250703
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250612
+daily_last = 20250703
+suspension_last = 20250613
+
+["identity"."boundary_overrides"."002336"."termination"]
+origin = "filing"
+date = "2025-07-04"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-04/1224072001.PDF"
+announcement_id = "1224072001"
+
+["identity"."boundary_overrides"."002341"]
+delisting = 20240823
+source = "filing:1220952812; 2024-08-23; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-23/1220952812.PDF"
+sid = "CN.EQ.SZSE.002341"
+last_listed_day = 20240822
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240822
+daily_last = 20240702
+suspension_last = 20240822
+
+["identity"."boundary_overrides"."002341"."termination"]
+origin = "filing"
+date = "2024-08-23"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-23/1220952812.PDF"
+announcement_id = "1220952812"
+
+["identity"."boundary_overrides"."002359"]
+delisting = 20210723
+source = "filing:1210543589; 2021-07-22; 关于公司股票终止上市并摘牌的公告; finalpage/2021-07-22/1210543589.PDF"
+sid = "CN.EQ.SZSE.002359"
+last_listed_day = 20210722
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210609
+daily_last = 20210722
+suspension_last = 20200708
+
+["identity"."boundary_overrides"."002359"."termination"]
+origin = "filing"
+date = "2021-07-22"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2021-07-22/1210543589.PDF"
+announcement_id = "1210543589"
+
+["identity"."boundary_overrides"."002411"]
+delisting = 20230712
+source = "filing:1217273034; 2023-07-12; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-12/1217273034.PDF"
+sid = "CN.EQ.SZSE.002411"
+last_listed_day = 20230711
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230616
+daily_last = 20230711
+suspension_last = 20230619
+
+["identity"."boundary_overrides"."002411"."termination"]
+origin = "filing"
+date = "2023-07-12"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-12/1217273034.PDF"
+announcement_id = "1217273034"
+
+["identity"."boundary_overrides"."002417"]
+delisting = 20230710
+source = "filing:1217237146; 2023-07-10; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-10/1217237146.PDF"
+sid = "CN.EQ.SZSE.002417"
+last_listed_day = 20230707
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230614
+daily_last = 20230707
+suspension_last = 20230615
+
+["identity"."boundary_overrides"."002417"."termination"]
+origin = "filing"
+date = "2023-07-10"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-10/1217237146.PDF"
+announcement_id = "1217237146"
+
+["identity"."boundary_overrides"."002433"]
+delisting = 20240705
+source = "filing:1220535402; 2024-07-05; 广东太安堂药业股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2024-07-05/1220535402.PDF"
+sid = "CN.EQ.SZSE.002433"
+last_listed_day = 20240704
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240613
+daily_last = 20240704
+suspension_last = 20240614
+
+["identity"."boundary_overrides"."002433"."termination"]
+origin = "filing"
+date = "2024-07-05"
+title = "广东太安堂药业股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-05/1220535402.PDF"
+announcement_id = "1220535402"
+
+["identity"."boundary_overrides"."002435"]
+delisting = 20240815
+source = "filing:1220872591; 2024-08-15; 关于股票终止上市暨摘牌的公告; finalpage/2024-08-15/1220872591.PDF"
+sid = "CN.EQ.SZSE.002435"
+last_listed_day = 20240814
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240814
+daily_last = 20240701
+suspension_last = 20240814
+
+["identity"."boundary_overrides"."002435"."termination"]
+origin = "filing"
+date = "2024-08-15"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-15/1220872591.PDF"
+announcement_id = "1220872591"
+
+["identity"."boundary_overrides"."002447"]
+delisting = 20220627
+source = "filing:1213818598; 2022-06-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-27/1213818598.PDF"
+sid = "CN.EQ.SZSE.002447"
+last_listed_day = 20220624
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220602
+daily_last = 20220624
+suspension_last = 20220606
+
+["identity"."boundary_overrides"."002447"."termination"]
+origin = "filing"
+date = "2022-06-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-27/1213818598.PDF"
+announcement_id = "1213818598"
+
+["identity"."boundary_overrides"."002450"]
+delisting = 20210531
+source = "filing:1210121492; 2021-05-31; 关于公司股票终止上市并摘牌的公告; finalpage/2021-05-31/1210121492.PDF"
+sid = "CN.EQ.SZSE.002450"
+last_listed_day = 20210528
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210413
+daily_last = 20210528
+suspension_last = 20200709
+
+["identity"."boundary_overrides"."002450"."termination"]
+origin = "filing"
+date = "2021-05-31"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2021-05-31/1210121492.PDF"
+announcement_id = "1210121492"
+
+["identity"."boundary_overrides"."002464"]
+delisting = 20220628
+source = "filing:1213836087; 2022-06-28; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-28/1213836087.PDF"
+sid = "CN.EQ.SZSE.002464"
+last_listed_day = 20220627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220606
+daily_last = 20220627
+suspension_last = 20220607
+
+["identity"."boundary_overrides"."002464"."termination"]
+origin = "filing"
+date = "2022-06-28"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-28/1213836087.PDF"
+announcement_id = "1213836087"
+
+["identity"."boundary_overrides"."002473"]
+delisting = 20220622
+source = "filing:1213778261; 2022-06-22; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-22/1213778261.PDF"
+sid = "CN.EQ.SZSE.002473"
+last_listed_day = 20220621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220530
+daily_last = 20220621
+suspension_last = 20220531
+
+["identity"."boundary_overrides"."002473"."termination"]
+origin = "filing"
+date = "2022-06-22"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-22/1213778261.PDF"
+announcement_id = "1213778261"
+
+["identity"."boundary_overrides"."002499"]
+delisting = 20230418
+source = "filing:1216436138; 2023-04-18; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-04-18/1216436138.PDF"
+sid = "CN.EQ.SZSE.002499"
+last_listed_day = 20230417
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230414
+daily_last = 20230417
+suspension_last = 20230327
+
+["identity"."boundary_overrides"."002499"."termination"]
+origin = "filing"
+date = "2023-04-18"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-04-18/1216436138.PDF"
+announcement_id = "1216436138"
+
+["identity"."boundary_overrides"."002502"]
+delisting = 20240905
+source = "filing:1221139554; 2024-09-05; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-09-05/1221139554.PDF"
+sid = "CN.EQ.SZSE.002502"
+last_listed_day = 20240904
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240904
+daily_last = 20240716
+suspension_last = 20240904
+
+["identity"."boundary_overrides"."002502"."termination"]
+origin = "filing"
+date = "2024-09-05"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-09-05/1221139554.PDF"
+announcement_id = "1221139554"
+
+["identity"."boundary_overrides"."002503"]
+delisting = 20230811
+source = "filing:1217499511; 2023-08-10; 关于公司股票和可转换公司债券终止上市暨摘牌的公告; finalpage/2023-08-10/1217499511.PDF"
+sid = "CN.EQ.SZSE.002503"
+last_listed_day = 20230810
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230810
+daily_last = 20230522
+suspension_last = 20230810
+
+["identity"."boundary_overrides"."002503"."termination"]
+origin = "filing"
+date = "2023-08-10"
+title = "关于公司股票和可转换公司债券终止上市暨摘牌的公告"
+url = "finalpage/2023-08-10/1217499511.PDF"
+announcement_id = "1217499511"
+
+["identity"."boundary_overrides"."002504"]
+delisting = 20230821
+source = "filing:1217574629; 2023-08-21; 关于股票终止上市暨摘牌的公告; finalpage/2023-08-21/1217574629.PDF"
+sid = "CN.EQ.SZSE.002504"
+last_listed_day = 20230818
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230818
+daily_last = 20230612
+suspension_last = 20230818
+
+["identity"."boundary_overrides"."002504"."termination"]
+origin = "filing"
+date = "2023-08-21"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-08-21/1217574629.PDF"
+announcement_id = "1217574629"
+
+["identity"."boundary_overrides"."002505"]
+delisting = 20240830
+source = "filing:1221053558; 2024-08-30; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-30/1221053558.PDF"
+sid = "CN.EQ.SZSE.002505"
+last_listed_day = 20240829
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240829
+daily_last = 20240702
+suspension_last = 20240829
+
+["identity"."boundary_overrides"."002505"."termination"]
+origin = "filing"
+date = "2024-08-30"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-30/1221053558.PDF"
+announcement_id = "1221053558"
+
+["identity"."boundary_overrides"."002509"]
+delisting = 20200720
+source = "filing:1208045340; 2020-07-20; 关于公司股票终止上市并摘牌的公告; finalpage/2020-07-20/1208045340.PDF"
+sid = "CN.EQ.SZSE.002509"
+last_listed_day = 20200717
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200603
+daily_last = 20200717
+suspension_last = 20200604
+
+["identity"."boundary_overrides"."002509"."termination"]
+origin = "filing"
+date = "2020-07-20"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2020-07-20/1208045340.PDF"
+announcement_id = "1208045340"
+
+["identity"."boundary_overrides"."002604"]
+delisting = 20200715
+source = "filing:1208031903; 2020-07-15; 关于公司股票终止上市并摘牌的公告; finalpage/2020-07-15/1208031903.PDF"
+sid = "CN.EQ.SZSE.002604"
+last_listed_day = 20200714
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200529
+daily_last = 20200714
+suspension_last = 20190514
+
+["identity"."boundary_overrides"."002604"."termination"]
+origin = "filing"
+date = "2020-07-15"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2020-07-15/1208031903.PDF"
+announcement_id = "1208031903"
+
+["identity"."boundary_overrides"."002610"]
+delisting = 20240812
+source = "filing:1220835141; 2024-08-12; 关于股票终止上市暨摘牌的公告; finalpage/2024-08-12/1220835141.PDF"
+sid = "CN.EQ.SZSE.002610"
+last_listed_day = 20240809
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240809
+daily_last = 20240618
+suspension_last = 20240809
+
+["identity"."boundary_overrides"."002610"."termination"]
+origin = "filing"
+date = "2024-08-12"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-12/1220835141.PDF"
+announcement_id = "1220835141"
+
+["identity"."boundary_overrides"."002618"]
+delisting = 20220622
+source = "filing:1213776275; 2022-06-22; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-22/1213776275.PDF"
+sid = "CN.EQ.SZSE.002618"
+last_listed_day = 20220621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220530
+daily_last = 20220621
+suspension_last = 20220531
+
+["identity"."boundary_overrides"."002618"."termination"]
+origin = "filing"
+date = "2022-06-22"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-22/1213776275.PDF"
+announcement_id = "1213776275"
+
+["identity"."boundary_overrides"."002619"]
+delisting = 20220428
+source = "filing:1213158664; 2022-04-28; 关于股票终止上市并摘牌的公告; finalpage/2022-04-28/1213158664.PDF"
+sid = "CN.EQ.SZSE.002619"
+last_listed_day = 20220427
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220427
+daily_last = 20220331
+suspension_last = 20220427
+
+["identity"."boundary_overrides"."002619"."termination"]
+origin = "filing"
+date = "2022-04-28"
+title = "关于股票终止上市并摘牌的公告"
+url = "finalpage/2022-04-28/1213158664.PDF"
+announcement_id = "1213158664"
+
+["identity"."boundary_overrides"."002621"]
+delisting = 20240805
+source = "filing:1220789549; 2024-08-05; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-05/1220789549.PDF"
+sid = "CN.EQ.SZSE.002621"
+last_listed_day = 20240802
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240802
+daily_last = 20240613
+suspension_last = 20240802
+
+["identity"."boundary_overrides"."002621"."termination"]
+origin = "filing"
+date = "2024-08-05"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-05/1220789549.PDF"
+announcement_id = "1220789549"
+
+["identity"."boundary_overrides"."002665"]
+delisting = 20240826
+source = "equity_announcement.parquet:row=12073415,sid=CN.EQ.SZSE.002665; 2024-08-26; 关于股票终止上市暨摘牌的公告; http://static.cninfo.com.cn/finalpage/2024-08-26/1220967771.PDF"
+sid = "CN.EQ.SZSE.002665"
+last_listed_day = 20240823
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240823
+daily_last = 20240627
+suspension_last = 20240823
+
+["identity"."boundary_overrides"."002665"."termination"]
+origin = "equity_announcement"
+date = "2024-08-26"
+title = "关于股票终止上市暨摘牌的公告"
+url = "http://static.cninfo.com.cn/finalpage/2024-08-26/1220967771.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 12073415
+sid = "CN.EQ.SZSE.002665"
+
+["identity"."boundary_overrides"."002684"]
+delisting = 20220627
+source = "filing:1213823065; 2022-06-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-27/1213823065.PDF"
+sid = "CN.EQ.SZSE.002684"
+last_listed_day = 20220624
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220602
+daily_last = 20220624
+suspension_last = 20220606
+
+["identity"."boundary_overrides"."002684"."termination"]
+origin = "filing"
+date = "2022-06-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-27/1213823065.PDF"
+announcement_id = "1213823065"
+
+["identity"."boundary_overrides"."002699"]
+delisting = 20240605
+source = "filing:1220246894; 2024-06-04; 关于股票终止上市暨摘牌的公告; finalpage/2024-06-04/1220246894.PDF"
+sid = "CN.EQ.SZSE.002699"
+last_listed_day = 20240604
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240604
+daily_last = 20240425
+suspension_last = 20240604
+
+["identity"."boundary_overrides"."002699"."termination"]
+origin = "filing"
+date = "2024-06-04"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-04/1220246894.PDF"
+announcement_id = "1220246894"
+
+["identity"."boundary_overrides"."002711"]
+delisting = 20210715
+source = "filing:1210475597; 2021-07-14; 关于公司股票终止上市并摘牌的公告; finalpage/2021-07-14/1210475597.PDF"
+sid = "CN.EQ.SZSE.002711"
+last_listed_day = 20210714
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210601
+daily_last = 20210714
+suspension_last = 20200514
+
+["identity"."boundary_overrides"."002711"."termination"]
+origin = "filing"
+date = "2021-07-14"
+title = "关于公司股票终止上市并摘牌的公告"
+url = "finalpage/2021-07-14/1210475597.PDF"
+announcement_id = "1210475597"
+
+["identity"."boundary_overrides"."002731"]
+delisting = 20261113
+source = "equity_announcement.parquet:row=10750368,sid=CN.EQ.SZSE.002731; 2026-11-13; 关于公司股票终止上市暨摘牌的公告; http://static.cninfo.com.cn/finalpage/2026-11-13/1225669888.PDF"
+sid = "CN.EQ.SZSE.002731"
+last_listed_day = 20261112
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20261022
+daily_last = 20261112
+suspension_last = 20261023
+
+["identity"."boundary_overrides"."002731"."termination"]
+origin = "equity_announcement"
+date = "2026-11-13"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "http://static.cninfo.com.cn/finalpage/2026-11-13/1225669888.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 10750368
+sid = "CN.EQ.SZSE.002731"
+
+["identity"."boundary_overrides"."002740"]
+delisting = 20240304
+source = "filing:1219220440; 2024-03-04; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-03-04/1219220440.PDF"
+sid = "CN.EQ.SZSE.002740"
+last_listed_day = 20240301
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240301
+daily_last = 20240119
+suspension_last = 20240301
+
+["identity"."boundary_overrides"."002740"."termination"]
+origin = "filing"
+date = "2024-03-04"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-03-04/1219220440.PDF"
+announcement_id = "1219220440"
+
+["identity"."boundary_overrides"."002750"]
+delisting = 20250627
+source = "filing:1223999277; 2025-06-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-06-27/1223999277.PDF"
+sid = "CN.EQ.SZSE.002750"
+last_listed_day = 20250626
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250605
+daily_last = 20250626
+suspension_last = 20250606
+
+["identity"."boundary_overrides"."002750"."termination"]
+origin = "filing"
+date = "2025-06-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-06-27/1223999277.PDF"
+announcement_id = "1223999277"
+
+["identity"."boundary_overrides"."002751"]
+delisting = 20230713
+source = "filing:1217283819; 2023-07-13; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-13/1217283819.PDF"
+sid = "CN.EQ.SZSE.002751"
+last_listed_day = 20230712
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230619
+daily_last = 20230712
+suspension_last = 20230620
+
+["identity"."boundary_overrides"."002751"."termination"]
+origin = "filing"
+date = "2023-07-13"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-13/1217283819.PDF"
+announcement_id = "1217283819"
+
+["identity"."boundary_overrides"."002770"]
+delisting = 20220623
+source = "filing:1213791281; 2022-06-23; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-23/1213791281.PDF"
+sid = "CN.EQ.SZSE.002770"
+last_listed_day = 20220622
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220531
+daily_last = 20220622
+suspension_last = 20220601
+
+["identity"."boundary_overrides"."002770"."termination"]
+origin = "filing"
+date = "2022-06-23"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-23/1213791281.PDF"
+announcement_id = "1213791281"
+
+["identity"."boundary_overrides"."002776"]
+delisting = 20240125
+source = "filing:1218989547; 2024-01-23; 关于股票终止上市暨摘牌的公告; finalpage/2024-01-23/1218989547.PDF"
+sid = "CN.EQ.SZSE.002776"
+last_listed_day = 20240124
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240124
+daily_last = 20231226
+suspension_last = 20240124
+
+["identity"."boundary_overrides"."002776"."termination"]
+origin = "filing"
+date = "2024-01-23"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-01-23/1218989547.PDF"
+announcement_id = "1218989547"
+
+["identity"."boundary_overrides"."002781"]
+delisting = 20230705
+source = "filing:1217209135; 2023-07-05; 关于股票终止上市暨摘牌的公告; finalpage/2023-07-05/1217209135.PDF"
+sid = "CN.EQ.SZSE.002781"
+last_listed_day = 20230704
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230609
+daily_last = 20230704
+suspension_last = 20230612
+
+["identity"."boundary_overrides"."002781"."termination"]
+origin = "filing"
+date = "2023-07-05"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-05/1217209135.PDF"
+announcement_id = "1217209135"
+
+["identity"."boundary_overrides"."002808"]
+delisting = 20260714
+source = "filing:1225421186; 2026-07-14; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-07-14/1225421186.PDF"
+sid = "CN.EQ.SZSE.002808"
+last_listed_day = 20260713
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260622
+daily_last = 20260713
+suspension_last = 20260623
+
+["identity"."boundary_overrides"."002808"."termination"]
+origin = "filing"
+date = "2026-07-14"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-07-14/1225421186.PDF"
+announcement_id = "1225421186"
+
+["identity"."boundary_overrides"."002898"]
+delisting = 20260717
+source = "filing:1225428193; 2026-07-17; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-07-17/1225428193.PDF"
+sid = "CN.EQ.SZSE.002898"
+last_listed_day = 20260716
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260625
+daily_last = 20260716
+suspension_last = 20260626
+
+["identity"."boundary_overrides"."002898"."termination"]
+origin = "filing"
+date = "2026-07-17"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-07-17/1225428193.PDF"
+announcement_id = "1225428193"
+
+["identity"."boundary_overrides"."300023"]
+delisting = 20220629
+source = "filing:1213852783; 2022-06-29; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-29/1213852783.PDF"
+sid = "CN.EQ.SZSE.300023"
+last_listed_day = 20220628
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220607
+daily_last = 20220628
+suspension_last = 20220608
+
+["identity"."boundary_overrides"."300023"."termination"]
+origin = "filing"
+date = "2022-06-29"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-29/1213852783.PDF"
+announcement_id = "1213852783"
+
+["identity"."boundary_overrides"."300028"]
+delisting = 20200803
+source = "filing:1208114310; 2020-07-31; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-07-31/1208114310.PDF"
+sid = "CN.EQ.SZSE.300028"
+last_listed_day = 20200731
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200604
+daily_last = 20200731
+suspension_last = 20190510
+
+["identity"."boundary_overrides"."300028"."termination"]
+origin = "filing"
+date = "2020-07-31"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-07-31/1208114310.PDF"
+announcement_id = "1208114310"
+
+["identity"."boundary_overrides"."300029"]
+delisting = 20260710
+source = "filing:1225416882; 2026-07-10; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-07-10/1225416882.PDF"
+sid = "CN.EQ.SZSE.300029"
+last_listed_day = 20260709
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260617
+daily_last = 20260709
+suspension_last = 20260618
+
+["identity"."boundary_overrides"."300029"."termination"]
+origin = "filing"
+date = "2026-07-10"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-07-10/1225416882.PDF"
+announcement_id = "1225416882"
+
+["identity"."boundary_overrides"."300038"]
+delisting = 20220630
+source = "filing:1213877628; 2022-06-30; 关于公司股票终止上市暨摘牌公告; finalpage/2022-06-30/1213877628.PDF"
+sid = "CN.EQ.SZSE.300038"
+last_listed_day = 20220629
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220608
+daily_last = 20220629
+suspension_last = 20220609
+
+["identity"."boundary_overrides"."300038"."termination"]
+origin = "filing"
+date = "2022-06-30"
+title = "关于公司股票终止上市暨摘牌公告"
+url = "finalpage/2022-06-30/1213877628.PDF"
+announcement_id = "1213877628"
+
+["identity"."boundary_overrides"."300064"]
+delisting = 20220627
+source = "filing:1213819965; 2022-06-27; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-27/1213819965.PDF"
+sid = "CN.EQ.SZSE.300064"
+last_listed_day = 20220624
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220602
+daily_last = 20220624
+suspension_last = 20220606
+
+["identity"."boundary_overrides"."300064"."termination"]
+origin = "filing"
+date = "2022-06-27"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-27/1213819965.PDF"
+announcement_id = "1213819965"
+
+["identity"."boundary_overrides"."300089"]
+delisting = 20230713
+source = "filing:1217284301; 2023-07-13; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-13/1217284301.PDF"
+sid = "CN.EQ.SZSE.300089"
+last_listed_day = 20230712
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230619
+daily_last = 20230712
+suspension_last = 20230620
+
+["identity"."boundary_overrides"."300089"."termination"]
+origin = "filing"
+date = "2023-07-13"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-13/1217284301.PDF"
+announcement_id = "1217284301"
+
+["identity"."boundary_overrides"."300090"]
+delisting = 20200825
+source = "filing:1208234867; 2020-08-25; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-08-25/1208234867.PDF"
+sid = "CN.EQ.SZSE.300090"
+last_listed_day = 20200824
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200713
+daily_last = 20200824
+suspension_last = 20200714
+
+["identity"."boundary_overrides"."300090"."termination"]
+origin = "filing"
+date = "2020-08-25"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-08-25/1208234867.PDF"
+announcement_id = "1208234867"
+
+["identity"."boundary_overrides"."300104"]
+delisting = 20200721
+source = "filing:1208051386; 2020-07-20; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-07-20/1208051386.PDF"
+sid = "CN.EQ.SZSE.300104"
+last_listed_day = 20200720
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200604
+daily_last = 20200720
+suspension_last = 20190510
+
+["identity"."boundary_overrides"."300104"."termination"]
+origin = "filing"
+date = "2020-07-20"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-07-20/1208051386.PDF"
+announcement_id = "1208051386"
+
+["identity"."boundary_overrides"."300108"]
+delisting = 20250529
+source = "filing:1223713336; 2025-05-29; 吉药控股集团股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2025-05-29/1223713336.PDF"
+sid = "CN.EQ.SZSE.300108"
+last_listed_day = 20250528
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250528
+daily_last = 20250423
+suspension_last = 20250528
+
+["identity"."boundary_overrides"."300108"."termination"]
+origin = "filing"
+date = "2025-05-29"
+title = "吉药控股集团股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-05-29/1223713336.PDF"
+announcement_id = "1223713336"
+
+["identity"."boundary_overrides"."300116"]
+delisting = 20240725
+source = "filing:1220711743; 2024-07-23; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-07-23/1220711743.PDF"
+sid = "CN.EQ.SZSE.300116"
+last_listed_day = 20240724
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240724
+daily_last = 20240516
+suspension_last = 20240724
+
+["identity"."boundary_overrides"."300116"."termination"]
+origin = "filing"
+date = "2024-07-23"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-23/1220711743.PDF"
+announcement_id = "1220711743"
+
+["identity"."boundary_overrides"."300117"]
+delisting = 20250430
+source = "filing:1223411144; 2025-04-29; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-04-29/1223411144.PDF"
+sid = "CN.EQ.SZSE.300117"
+last_listed_day = 20250429
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250429
+daily_last = 20250331
+suspension_last = 20250429
+
+["identity"."boundary_overrides"."300117"."termination"]
+origin = "filing"
+date = "2025-04-29"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-04-29/1223411144.PDF"
+announcement_id = "1223411144"
+
+["identity"."boundary_overrides"."300156"]
+delisting = 20200825
+source = "filing:1208234522; 2020-08-25; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-08-25/1208234522.PDF"
+sid = "CN.EQ.SZSE.300156"
+last_listed_day = 20200824
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200713
+daily_last = 20200824
+suspension_last = 20200714
+
+["identity"."boundary_overrides"."300156"."termination"]
+origin = "filing"
+date = "2020-08-25"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-08-25/1208234522.PDF"
+announcement_id = "1208234522"
+
+["identity"."boundary_overrides"."300178"]
+delisting = 20220622
+source = "filing:1213777246; 2022-06-22; 股票终止上市暨摘牌公告; finalpage/2022-06-22/1213777246.PDF"
+sid = "CN.EQ.SZSE.300178"
+last_listed_day = 20220621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220530
+daily_last = 20220621
+suspension_last = 20220531
+
+["identity"."boundary_overrides"."300178"."termination"]
+origin = "filing"
+date = "2022-06-22"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2022-06-22/1213777246.PDF"
+announcement_id = "1213777246"
+
+["identity"."boundary_overrides"."300202"]
+delisting = 20220704
+source = "filing:1213916692; 2022-07-04; 关于公司股票终止上市暨摘牌公告; finalpage/2022-07-04/1213916692.PDF"
+sid = "CN.EQ.SZSE.300202"
+last_listed_day = 20220701
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220610
+daily_last = 20220701
+suspension_last = 20220613
+
+["identity"."boundary_overrides"."300202"."termination"]
+origin = "filing"
+date = "2022-07-04"
+title = "关于公司股票终止上市暨摘牌公告"
+url = "finalpage/2022-07-04/1213916692.PDF"
+announcement_id = "1213916692"
+
+["identity"."boundary_overrides"."300208"]
+delisting = 20250721
+source = "filing:1224215557; 2025-07-21; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-07-21/1224215557.PDF"
+sid = "CN.EQ.SZSE.300208"
+last_listed_day = 20250718
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250627
+daily_last = 20250718
+suspension_last = 20250630
+
+["identity"."boundary_overrides"."300208"."termination"]
+origin = "filing"
+date = "2025-07-21"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-21/1224215557.PDF"
+announcement_id = "1224215557"
+
+["identity"."boundary_overrides"."300216"]
+delisting = 20200916
+source = "filing:1208445101; 2020-09-15; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-09-15/1208445101.PDF"
+sid = "CN.EQ.SZSE.300216"
+last_listed_day = 20200915
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200731
+daily_last = 20200915
+suspension_last = 20190510
+
+["identity"."boundary_overrides"."300216"."termination"]
+origin = "filing"
+date = "2020-09-15"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-09-15/1208445101.PDF"
+announcement_id = "1208445101"
+
+["identity"."boundary_overrides"."300262"]
+delisting = 20240819
+source = "filing:1220894529; 2024-08-16; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-08-16/1220894529.PDF"
+sid = "CN.EQ.SZSE.300262"
+last_listed_day = 20240816
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240816
+daily_last = 20240618
+suspension_last = 20240816
+
+["identity"."boundary_overrides"."300262"."termination"]
+origin = "filing"
+date = "2024-08-16"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-16/1220894529.PDF"
+announcement_id = "1220894529"
+
+["identity"."boundary_overrides"."300273"]
+delisting = 20230706
+source = "filing:1217217808; 2023-07-06; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-06/1217217808.PDF"
+sid = "CN.EQ.SZSE.300273"
+last_listed_day = 20230705
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230612
+daily_last = 20230705
+suspension_last = 20230613
+
+["identity"."boundary_overrides"."300273"."termination"]
+origin = "filing"
+date = "2023-07-06"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-06/1217217808.PDF"
+announcement_id = "1217217808"
+
+["identity"."boundary_overrides"."300280"]
+delisting = 20251014
+source = "filing:1224708317; 2025-10-14; 关于公司股票终止上市暨摘牌的公告; finalpage/2025-10-14/1224708317.PDF"
+sid = "CN.EQ.SZSE.300280"
+last_listed_day = 20251013
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250912
+daily_last = 20251013
+suspension_last = 20250915
+
+["identity"."boundary_overrides"."300280"."termination"]
+origin = "filing"
+date = "2025-10-14"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-10-14/1224708317.PDF"
+announcement_id = "1224708317"
+
+["identity"."boundary_overrides"."300282"]
+delisting = 20240718
+source = "filing:1220663266; 2024-07-18; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-07-18/1220663266.PDF"
+sid = "CN.EQ.SZSE.300282"
+last_listed_day = 20240717
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240626
+daily_last = 20240717
+suspension_last = 20240627
+
+["identity"."boundary_overrides"."300282"."termination"]
+origin = "filing"
+date = "2024-07-18"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-18/1220663266.PDF"
+announcement_id = "1220663266"
+
+["identity"."boundary_overrides"."300297"]
+delisting = 20230731
+source = "filing:1217418639; 2023-07-28; 关于公司股票及可转换公司债券终止上市暨摘牌的公告; finalpage/2023-07-28/1217418639.PDF"
+sid = "CN.EQ.SZSE.300297"
+last_listed_day = 20230728
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230727
+daily_last = 20230728
+suspension_last = 20230710
+
+["identity"."boundary_overrides"."300297"."termination"]
+origin = "filing"
+date = "2023-07-28"
+title = "关于公司股票及可转换公司债券终止上市暨摘牌的公告"
+url = "finalpage/2023-07-28/1217418639.PDF"
+announcement_id = "1217418639"
+
+["identity"."boundary_overrides"."300309"]
+delisting = 20230530
+source = "filing:1216934342; 2023-05-30; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-05-30/1216934342.PDF"
+sid = "CN.EQ.SZSE.300309"
+last_listed_day = 20230529
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230517
+daily_last = 20230529
+suspension_last = 20230509
+
+["identity"."boundary_overrides"."300309"."termination"]
+origin = "filing"
+date = "2023-05-30"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-05-30/1216934342.PDF"
+announcement_id = "1216934342"
+
+["identity"."boundary_overrides"."300312"]
+delisting = 20220704
+source = "filing:1213917018; 2022-07-04; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-07-04/1213917018.PDF"
+sid = "CN.EQ.SZSE.300312"
+last_listed_day = 20220701
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220610
+daily_last = 20220701
+suspension_last = 20220613
+
+["identity"."boundary_overrides"."300312"."termination"]
+origin = "filing"
+date = "2022-07-04"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-07-04/1213917018.PDF"
+announcement_id = "1213917018"
+
+["identity"."boundary_overrides"."300325"]
+delisting = 20220628
+source = "filing:1213836418; 2022-06-28; 股票终止上市暨摘牌公告; finalpage/2022-06-28/1213836418.PDF"
+sid = "CN.EQ.SZSE.300325"
+last_listed_day = 20220627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220606
+daily_last = 20220627
+suspension_last = 20220607
+
+["identity"."boundary_overrides"."300325"."termination"]
+origin = "filing"
+date = "2022-06-28"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2022-06-28/1213836418.PDF"
+announcement_id = "1213836418"
+
+["identity"."boundary_overrides"."300330"]
+delisting = 20230524
+source = "filing:1216884206; 2023-05-24; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-05-24/1216884206.PDF"
+sid = "CN.EQ.SZSE.300330"
+last_listed_day = 20230523
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230517
+daily_last = 20230523
+suspension_last = 20230428
+
+["identity"."boundary_overrides"."300330"."termination"]
+origin = "filing"
+date = "2023-05-24"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-05-24/1216884206.PDF"
+announcement_id = "1216884206"
+
+["identity"."boundary_overrides"."300336"]
+delisting = 20230705
+source = "filing:1217208987; 2023-07-05; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-05/1217208987.PDF"
+sid = "CN.EQ.SZSE.300336"
+last_listed_day = 20230704
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230609
+daily_last = 20230704
+suspension_last = 20230612
+
+["identity"."boundary_overrides"."300336"."termination"]
+origin = "filing"
+date = "2023-07-05"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-05/1217208987.PDF"
+announcement_id = "1217208987"
+
+["identity"."boundary_overrides"."300344"]
+delisting = 20260422
+source = "filing:1225137724; 2026-04-22; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-04-22/1225137724.PDF"
+sid = "CN.EQ.SZSE.300344"
+last_listed_day = 20260421
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260330
+daily_last = 20260421
+suspension_last = 20260331
+
+["identity"."boundary_overrides"."300344"."termination"]
+origin = "filing"
+date = "2026-04-22"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-04-22/1225137724.PDF"
+announcement_id = "1225137724"
+
+["identity"."boundary_overrides"."300356"]
+delisting = 20230713
+source = "filing:1217285073; 2023-07-12; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-12/1217285073.PDF"
+sid = "CN.EQ.SZSE.300356"
+last_listed_day = 20230712
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230619
+daily_last = 20230712
+suspension_last = 20230620
+
+["identity"."boundary_overrides"."300356"."termination"]
+origin = "filing"
+date = "2023-07-12"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-12/1217285073.PDF"
+announcement_id = "1217285073"
+
+["identity"."boundary_overrides"."300362"]
+delisting = 20210830
+source = "filing:1210897780; 2021-08-27; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2021-08-27/1210897780.PDF"
+sid = "CN.EQ.SZSE.300362"
+last_listed_day = 20210827
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210719
+daily_last = 20210827
+suspension_last = 20200512
+
+["identity"."boundary_overrides"."300362"."termination"]
+origin = "filing"
+date = "2021-08-27"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2021-08-27/1210897780.PDF"
+announcement_id = "1210897780"
+
+["identity"."boundary_overrides"."300367"]
+delisting = 20220630
+source = "filing:1213875943; 2022-06-30; 股票终止上市暨摘牌公告; finalpage/2022-06-30/1213875943.PDF"
+sid = "CN.EQ.SZSE.300367"
+last_listed_day = 20220629
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220608
+daily_last = 20220629
+suspension_last = 20220609
+
+["identity"."boundary_overrides"."300367"."termination"]
+origin = "filing"
+date = "2022-06-30"
+title = "股票终止上市暨摘牌公告"
+url = "finalpage/2022-06-30/1213875943.PDF"
+announcement_id = "1213875943"
+
+["identity"."boundary_overrides"."300379"]
+delisting = 20260122
+source = "filing:1224943647; 2026-01-22; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-01-22/1224943647.PDF"
+sid = "CN.EQ.SZSE.300379"
+last_listed_day = 20260121
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20251229
+daily_last = 20260121
+suspension_last = 20251230
+
+["identity"."boundary_overrides"."300379"."termination"]
+origin = "filing"
+date = "2026-01-22"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-01-22/1224943647.PDF"
+announcement_id = "1224943647"
+
+["identity"."boundary_overrides"."300391"]
+delisting = 20260413
+source = "filing:1225092621; 2026-04-13; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-04-13/1225092621.PDF"
+sid = "CN.EQ.SZSE.300391"
+last_listed_day = 20260410
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260319
+daily_last = 20260410
+suspension_last = 20260320
+
+["identity"."boundary_overrides"."300391"."termination"]
+origin = "filing"
+date = "2026-04-13"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-04-13/1225092621.PDF"
+announcement_id = "1225092621"
+
+["identity"."boundary_overrides"."300392"]
+delisting = 20230710
+source = "filing:1217239036; 2023-07-10; 腾信退关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-10/1217239036.PDF"
+sid = "CN.EQ.SZSE.300392"
+last_listed_day = 20230707
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230614
+daily_last = 20230707
+suspension_last = 20230615
+
+["identity"."boundary_overrides"."300392"."termination"]
+origin = "filing"
+date = "2023-07-10"
+title = "腾信退关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-10/1217239036.PDF"
+announcement_id = "1217239036"
+
+["identity"."boundary_overrides"."300431"]
+delisting = 20201110
+source = "filing:1208713909; 2020-11-10; 关于退市整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-11-10/1208713909.PDF"
+sid = "CN.EQ.SZSE.300431"
+last_listed_day = 20201109
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200918
+daily_last = 20201109
+suspension_last = 20200707
+
+["identity"."boundary_overrides"."300431"."termination"]
+origin = "filing"
+date = "2020-11-10"
+title = "关于退市整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-11-10/1208713909.PDF"
+announcement_id = "1208713909"
+
+["identity"."boundary_overrides"."300495"]
+delisting = 20240920
+source = "filing:1221246075; 2024-09-19; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-09-19/1221246075.PDF"
+sid = "CN.EQ.SZSE.300495"
+last_listed_day = 20240919
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240919
+daily_last = 20240508
+suspension_last = 20240919
+
+["identity"."boundary_overrides"."300495"."termination"]
+origin = "filing"
+date = "2024-09-19"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-09-19/1221246075.PDF"
+announcement_id = "1221246075"
+
+["identity"."boundary_overrides"."300526"]
+delisting = 20230712
+source = "filing:1217274250; 2023-07-12; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-12/1217274250.PDF"
+sid = "CN.EQ.SZSE.300526"
+last_listed_day = 20230711
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230616
+daily_last = 20230711
+suspension_last = 20230619
+
+["identity"."boundary_overrides"."300526"."termination"]
+origin = "filing"
+date = "2023-07-12"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-12/1217274250.PDF"
+announcement_id = "1217274250"
+
+["identity"."boundary_overrides"."300630"]
+delisting = 20250522
+source = "filing:1223628733; 2025-05-22; 关于公司股票及可转换公司债券终止上市暨摘牌的公告; finalpage/2025-05-22/1223628733.PDF"
+sid = "CN.EQ.SZSE.300630"
+last_listed_day = 20250521
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250425
+daily_last = 20250521
+suspension_last = 20250428
+
+["identity"."boundary_overrides"."300630"."termination"]
+origin = "filing"
+date = "2025-05-22"
+title = "关于公司股票及可转换公司债券终止上市暨摘牌的公告"
+url = "finalpage/2025-05-22/1223628733.PDF"
+announcement_id = "1223628733"
+
+["identity"."boundary_overrides"."300742"]
+delisting = 20240722
+source = "filing:1220691490; 2024-07-22; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-07-22/1220691490.PDF"
+sid = "CN.EQ.SZSE.300742"
+last_listed_day = 20240719
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240628
+daily_last = 20240719
+suspension_last = 20240701
+
+["identity"."boundary_overrides"."300742"."termination"]
+origin = "filing"
+date = "2024-07-22"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-22/1220691490.PDF"
+announcement_id = "1220691490"
+
+["identity"."boundary_overrides"."300799"]
+delisting = 20240729
+source = "filing:1220738955; 2024-07-26; 关于公司股票终止上市暨摘牌的公告; finalpage/2024-07-26/1220738955.PDF"
+sid = "CN.EQ.SZSE.300799"
+last_listed_day = 20240726
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240705
+daily_last = 20240726
+suspension_last = 20240708
+
+["identity"."boundary_overrides"."300799"."termination"]
+origin = "filing"
+date = "2024-07-26"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-26/1220738955.PDF"
+announcement_id = "1220738955"
+
+["identity"."boundary_overrides"."301139"]
+delisting = 20261028
+source = "equity_announcement.parquet:row=3529822,sid=CN.EQ.SZSE.301139; 2026-10-28; 关于公司股票终止上市暨摘牌的公告; http://static.cninfo.com.cn/finalpage/2026-10-28/1225629444.PDF"
+sid = "CN.EQ.SZSE.301139"
+last_listed_day = 20261027
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260929
+daily_last = 20261027
+suspension_last = 20260930
+
+["identity"."boundary_overrides"."301139"."termination"]
+origin = "equity_announcement"
+date = "2026-10-28"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "http://static.cninfo.com.cn/finalpage/2026-10-28/1225629444.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 3529822
+sid = "CN.EQ.SZSE.301139"
+
+["identity"."boundary_overrides"."600068"]
+delisting = 20210928
+source = "filing:1210996266; 2021-09-10; 中国葛洲坝集团股份有限公司关于公司股票终止上市的公告; finalpage/2021-09-10/1210996266.PDF"
+sid = "CN.EQ.SSE.600068"
+last_listed_day = 20210927
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210927
+daily_last = 20210901
+suspension_last = 20210910
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."600068"."termination"]
+origin = "filing"
+date = "2021-09-10"
+title = "中国葛洲坝集团股份有限公司关于公司股票终止上市的公告"
+url = "finalpage/2021-09-10/1210996266.PDF"
+announcement_id = "1210996266"
+
+["identity"."boundary_overrides"."600069"]
+delisting = 20200827
+source = "filing:1208215163; 2020-08-21; 关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2020-08-21/1208215163.PDF"
+sid = "CN.EQ.SSE.600069"
+last_listed_day = 20200826
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200709
+daily_last = 20200820
+suspension_last = 20200826
+
+["identity"."boundary_overrides"."600069"."termination"]
+origin = "filing"
+date = "2020-08-21"
+title = "关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2020-08-21/1208215163.PDF"
+announcement_id = "1208215163"
+
+["identity"."boundary_overrides"."600070"]
+delisting = 20250430
+source = "filing:1223382973; 2025-04-29; 股票终止上市暨摘牌的公告; finalpage/2025-04-29/1223382973.PDF"
+sid = "CN.EQ.SSE.600070"
+last_listed_day = 20250429
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250429
+daily_last = 20250410
+suspension_last = 20250429
+
+["identity"."boundary_overrides"."600070"."termination"]
+origin = "filing"
+date = "2025-04-29"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2025-04-29/1223382973.PDF"
+announcement_id = "1223382973"
+
+["identity"."boundary_overrides"."600074"]
+delisting = 20200602
+source = "filing:1207863178; 2020-05-27; 关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2020-05-27/1207863178.PDF"
+sid = "CN.EQ.SSE.600074"
+last_listed_day = 20200601
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200409
+daily_last = 20200526
+suspension_last = 20200601
+
+["identity"."boundary_overrides"."600074"."termination"]
+origin = "filing"
+date = "2020-05-27"
+title = "关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2020-05-27/1207863178.PDF"
+announcement_id = "1207863178"
+
+["identity"."boundary_overrides"."600077"]
+delisting = 20230725
+source = "filing:1217323874; 2023-07-19; 宋都基业投资股份有限公司（600077）关于股票终止上市暨摘牌的公告; finalpage/2023-07-19/1217323874.PDF"
+sid = "CN.EQ.SSE.600077"
+last_listed_day = 20230724
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230724
+daily_last = 20230613
+suspension_last = 20230724
+
+["identity"."boundary_overrides"."600077"."termination"]
+origin = "filing"
+date = "2023-07-19"
+title = "宋都基业投资股份有限公司（600077）关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-19/1217323874.PDF"
+announcement_id = "1217323874"
+
+["identity"."boundary_overrides"."600083"]
+delisting = 20250305
+source = "filing:1222651568; 2025-02-27; *ST博信股票终止上市暨摘牌的公告（2025-018）; finalpage/2025-02-27/1222651568.PDF"
+sid = "CN.EQ.SSE.600083"
+last_listed_day = 20250304
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250304
+daily_last = 20250116
+suspension_last = 20250304
+
+["identity"."boundary_overrides"."600083"."termination"]
+origin = "filing"
+date = "2025-02-27"
+title = "*ST博信股票终止上市暨摘牌的公告（2025-018）"
+url = "finalpage/2025-02-27/1222651568.PDF"
+announcement_id = "1222651568"
+
+["identity"."boundary_overrides"."600086"]
+delisting = 20210317
+source = "filing:1209365262; 2021-03-11; 东方金钰股份有限公司关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2021-03-11/1209365262.PDF"
+sid = "CN.EQ.SSE.600086"
+last_listed_day = 20210316
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210120
+daily_last = 20210310
+suspension_last = 20210316
+
+["identity"."boundary_overrides"."600086"."termination"]
+origin = "filing"
+date = "2021-03-11"
+title = "东方金钰股份有限公司关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2021-03-11/1209365262.PDF"
+announcement_id = "1209365262"
+
+["identity"."boundary_overrides"."600090"]
+delisting = 20220707
+source = "filing:1213903716; 2022-07-01; 新疆同济堂健康产业股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2022-07-01/1213903716.PDF"
+sid = "CN.EQ.SSE.600090"
+last_listed_day = 20220706
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220609
+daily_last = 20220630
+suspension_last = 20220706
+
+["identity"."boundary_overrides"."600090"."termination"]
+origin = "filing"
+date = "2022-07-01"
+title = "新疆同济堂健康产业股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2022-07-01/1213903716.PDF"
+announcement_id = "1213903716"
+
+["identity"."boundary_overrides"."600091"]
+delisting = 20220621
+source = "filing:1213720691; 2022-06-16; 包头明天科技股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-16/1213720691.PDF"
+sid = "CN.EQ.SSE.600091"
+last_listed_day = 20220620
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220524
+daily_last = 20220615
+suspension_last = 20220620
+
+["identity"."boundary_overrides"."600091"."termination"]
+origin = "filing"
+date = "2022-06-16"
+title = "包头明天科技股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-16/1213720691.PDF"
+announcement_id = "1213720691"
+
+["identity"."boundary_overrides"."600093"]
+delisting = 20220623
+source = "filing:1213731329; 2022-06-17; 易见股份关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-17/1213731329.PDF"
+sid = "CN.EQ.SSE.600093"
+last_listed_day = 20220622
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220525
+daily_last = 20220616
+suspension_last = 20220622
+
+["identity"."boundary_overrides"."600093"."termination"]
+origin = "filing"
+date = "2022-06-17"
+title = "易见股份关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-17/1213731329.PDF"
+announcement_id = "1213731329"
+
+["identity"."boundary_overrides"."600112"]
+delisting = 20240815
+source = "filing:1220823029; 2024-08-09; 股票终止上市暨摘牌的公告; finalpage/2024-08-09/1220823029.PDF"
+sid = "CN.EQ.SSE.600112"
+last_listed_day = 20240814
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240814
+daily_last = 20240719
+suspension_last = 20240814
+
+["identity"."boundary_overrides"."600112"."termination"]
+origin = "filing"
+date = "2024-08-09"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2024-08-09/1220823029.PDF"
+announcement_id = "1220823029"
+
+["identity"."boundary_overrides"."600122"]
+delisting = 20230626
+source = "filing:1217074476; 2023-06-16; 关于股票终止上市暨摘牌的公告; finalpage/2023-06-16/1217074476.PDF"
+sid = "CN.EQ.SSE.600122"
+last_listed_day = 20230621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230621
+daily_last = 20230526
+suspension_last = 20230621
+
+["identity"."boundary_overrides"."600122"."termination"]
+origin = "filing"
+date = "2023-06-16"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-16/1217074476.PDF"
+announcement_id = "1217074476"
+
+["identity"."boundary_overrides"."600139"]
+delisting = 20230327
+source = "filing:1216169891; 2023-03-21; 西部资源关于股票终止上市暨摘牌的公告; finalpage/2023-03-21/1216169891.PDF"
+sid = "CN.EQ.SSE.600139"
+last_listed_day = 20230324
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230324
+daily_last = 20230227
+suspension_last = 20230324
+
+["identity"."boundary_overrides"."600139"."termination"]
+origin = "filing"
+date = "2023-03-21"
+title = "西部资源关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-03-21/1216169891.PDF"
+announcement_id = "1216169891"
+
+["identity"."boundary_overrides"."600145"]
+delisting = 20220428
+source = "filing:1213026542; 2022-04-22; 关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2022-04-22/1213026542.PDF"
+sid = "CN.EQ.SSE.600145"
+last_listed_day = 20220427
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220329
+daily_last = 20220421
+suspension_last = 20220427
+
+["identity"."boundary_overrides"."600145"."termination"]
+origin = "filing"
+date = "2022-04-22"
+title = "关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2022-04-22/1213026542.PDF"
+announcement_id = "1213026542"
+
+["identity"."boundary_overrides"."600146"]
+delisting = 20220630
+source = "filing:1213804029; 2022-06-24; 商赢环球股份有限公司公司关于股票终止上市暨摘牌的公告; finalpage/2022-06-24/1213804029.PDF"
+sid = "CN.EQ.SSE.600146"
+last_listed_day = 20220629
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220601
+daily_last = 20220623
+suspension_last = 20220629
+
+["identity"."boundary_overrides"."600146"."termination"]
+origin = "filing"
+date = "2022-06-24"
+title = "商赢环球股份有限公司公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-24/1213804029.PDF"
+announcement_id = "1213804029"
+
+["identity"."boundary_overrides"."600175"]
+delisting = 20200814
+source = "filing:1208144856; 2020-08-10; 关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2020-08-10/1208144856.PDF"
+sid = "CN.EQ.SSE.600175"
+last_listed_day = 20200813
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200624
+daily_last = 20200807
+suspension_last = 20200813
+
+["identity"."boundary_overrides"."600175"."termination"]
+origin = "filing"
+date = "2020-08-10"
+title = "关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2020-08-10/1208144856.PDF"
+announcement_id = "1208144856"
+
+["identity"."boundary_overrides"."600190"]
+delisting = 20250725
+source = "filing:1224216580; 2025-07-19; 锦州港股份有限公司股票终止上市暨摘牌的公告; finalpage/2025-07-19/1224216580.PDF"
+sid = "CN.EQ.SSE.600190"
+last_listed_day = 20250724
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250627
+daily_last = 20250718
+suspension_last = 20250724
+
+["identity"."boundary_overrides"."600190"."termination"]
+origin = "filing"
+date = "2025-07-19"
+title = "锦州港股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-19/1224216580.PDF"
+announcement_id = "1224216580"
+
+["identity"."boundary_overrides"."600193"]
+delisting = 20260706
+source = "filing:1225395681; 2026-06-30; 上海创兴资源开发股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2026-06-30/1225395681.PDF"
+sid = "CN.EQ.SSE.600193"
+last_listed_day = 20260703
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260605
+daily_last = 20260629
+suspension_last = 20260703
+
+["identity"."boundary_overrides"."600193"."termination"]
+origin = "filing"
+date = "2026-06-30"
+title = "上海创兴资源开发股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2026-06-30/1225395681.PDF"
+announcement_id = "1225395681"
+
+["identity"."boundary_overrides"."600200"]
+delisting = 20251231
+source = "filing:1224904836; 2025-12-30; 江苏吴中医药发展股份有限公司股票终止上市暨摘牌的公告; finalpage/2025-12-30/1224904836.PDF"
+sid = "CN.EQ.SSE.600200"
+last_listed_day = 20251230
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20251208
+daily_last = 20251229
+suspension_last = 20251230
+
+["identity"."boundary_overrides"."600200"."termination"]
+origin = "filing"
+date = "2025-12-30"
+title = "江苏吴中医药发展股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-12-30/1224904836.PDF"
+announcement_id = "1224904836"
+
+["identity"."boundary_overrides"."600209"]
+delisting = 20220622
+source = "filing:1213720860; 2022-06-16; 罗顿发展关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-16/1213720860.PDF"
+sid = "CN.EQ.SSE.600209"
+last_listed_day = 20220621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220524
+daily_last = 20220615
+suspension_last = 20220621
+
+["identity"."boundary_overrides"."600209"."termination"]
+origin = "filing"
+date = "2022-06-16"
+title = "罗顿发展关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-16/1213720860.PDF"
+announcement_id = "1213720860"
+
+["identity"."boundary_overrides"."600213"]
+delisting = 20241017
+source = "filing:1221360136; 2024-10-11; 扬州亚星客车股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2024-10-11/1221360136.PDF"
+sid = "CN.EQ.SSE.600213"
+last_listed_day = 20241016
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20241016
+daily_last = 20240815
+suspension_last = 20241016
+
+["identity"."boundary_overrides"."600213"."termination"]
+origin = "filing"
+date = "2024-10-11"
+title = "扬州亚星客车股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-10-11/1221360136.PDF"
+announcement_id = "1221360136"
+
+["identity"."boundary_overrides"."600220"]
+delisting = 20240710
+source = "filing:1220527036; 2024-07-04; 江苏阳光股份有限公司股票终止上市暨摘牌的公告; finalpage/2024-07-04/1220527036.PDF"
+sid = "CN.EQ.SSE.600220"
+last_listed_day = 20240709
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240709
+daily_last = 20240613
+suspension_last = 20240709
+
+["identity"."boundary_overrides"."600220"."termination"]
+origin = "filing"
+date = "2024-07-04"
+title = "江苏阳光股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-04/1220527036.PDF"
+announcement_id = "1220527036"
+
+["identity"."boundary_overrides"."600225"]
+delisting = 20250306
+source = "filing:1222662254; 2025-02-28; 天津卓朗信息科技股份有限公司股票终止上市暨摘牌的公告; finalpage/2025-02-28/1222662254.PDF"
+sid = "CN.EQ.SSE.600225"
+last_listed_day = 20250305
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250206
+daily_last = 20250227
+suspension_last = 20250305
+
+["identity"."boundary_overrides"."600225"."termination"]
+origin = "filing"
+date = "2025-02-28"
+title = "天津卓朗信息科技股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-02-28/1222662254.PDF"
+announcement_id = "1222662254"
+
+["identity"."boundary_overrides"."600240"]
+delisting = 20200205
+source = "filing:1207285956; 2020-01-31; 关于整理期结束及摘牌暨后续有关事项安排的公告; finalpage/2020-01-31/1207285956.PDF | company_industry_interval(source_asset_id=22108,source_row_number=717,valid_from=2000-06-28) + equity_disclosure_schedule(CN.EQ.SSE.600240,end_date=2000-06-30,actual_date=2000-07-31)；纠正 security/listing snapshot 的较晚错误日期。"
+sid = "CN.EQ.SSE.600240"
+last_listed_day = 20200204
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+daily_last = 20200123
+suspension_last = 20200204
+listing = 20000628
+listing_source = "company_industry_interval(source_asset_id=22108,source_row_number=717,valid_from=2000-06-28) + equity_disclosure_schedule(CN.EQ.SSE.600240,end_date=2000-06-30,actual_date=2000-07-31)；纠正 security/listing snapshot 的较晚错误日期。"
+
+["identity"."boundary_overrides"."600240"."termination"]
+origin = "filing"
+date = "2020-01-31"
+title = "关于整理期结束及摘牌暨后续有关事项安排的公告"
+url = "finalpage/2020-01-31/1207285956.PDF"
+announcement_id = "1207285956"
+
+["identity"."boundary_overrides"."600240"."industry_listing_evidence"]
+source_asset_id = 22108
+archive_asset_id = 22109
+source_row_number = 717
+member_sid = "CN.EQ.SSE.600240"
+valid_from = "2000-06-28"
+source_level = 2
+
+["identity"."boundary_overrides"."600240"."schedule_evidence"]
+source_file = "derived/harvest_export_20261130/equity_disclosure_schedule.parquet"
+sid = "CN.EQ.SSE.600240"
+end_date = "2000-06-30"
+actual_date = "2000-07-31"
+ann_date = "2000-07-28"
+
+["identity"."boundary_overrides"."600242"]
+delisting = 20230629
+source = "filing:1217105981; 2023-06-21; 中昌大数据股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2023-06-21/1217105981.PDF"
+sid = "CN.EQ.SSE.600242"
+last_listed_day = 20230628
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230601
+daily_last = 20230620
+suspension_last = 20230628
+
+["identity"."boundary_overrides"."600242"."termination"]
+origin = "filing"
+date = "2023-06-21"
+title = "中昌大数据股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-21/1217105981.PDF"
+announcement_id = "1217105981"
+
+["identity"."boundary_overrides"."600247"]
+delisting = 20210322
+source = "filing:1209385105; 2021-03-16; 吉林成城集团股份有限公司关于股票摘牌后转入股转系统相关事项的公告; finalpage/2021-03-16/1209385105.PDF | filing:1209385104; 2021-03-16; 吉林成城集团股份有限公司关于公司股票终止上市的公告; finalpage/2021-03-16/1209385104.PDF"
+sid = "CN.EQ.SSE.600247"
+last_listed_day = 20210319
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210319
+daily_last = 20210224
+suspension_last = 20210319
+
+["identity"."boundary_overrides"."600247"."termination"]
+origin = "filing"
+date = "2021-03-16"
+title = "吉林成城集团股份有限公司关于股票摘牌后转入股转系统相关事项的公告"
+url = "finalpage/2021-03-16/1209385105.PDF"
+announcement_id = "1209385105"
+
+["identity"."boundary_overrides"."600247"."supplemental_termination"]
+origin = "filing"
+date = "2021-03-16"
+title = "吉林成城集团股份有限公司关于公司股票终止上市的公告"
+url = "finalpage/2021-03-16/1209385104.PDF"
+announcement_id = "1209385104"
+
+["identity"."boundary_overrides"."600260"]
+delisting = 20230215
+source = "filing:1215803248; 2023-02-09; 湖北凯乐科技股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2023-02-09/1215803248.PDF"
+sid = "CN.EQ.SSE.600260"
+last_listed_day = 20230214
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230214
+daily_last = 20230202
+suspension_last = 20230214
+
+["identity"."boundary_overrides"."600260"."termination"]
+origin = "filing"
+date = "2023-02-09"
+title = "湖北凯乐科技股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-02-09/1215803248.PDF"
+announcement_id = "1215803248"
+
+["identity"."boundary_overrides"."600275"]
+delisting = 20220622
+source = "filing:1213721133; 2022-06-16; 湖北武昌鱼股份有限公司股票终止上市暨摘牌的公告; finalpage/2022-06-16/1213721133.PDF"
+sid = "CN.EQ.SSE.600275"
+last_listed_day = 20220621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220524
+daily_last = 20220615
+suspension_last = 20220621
+
+["identity"."boundary_overrides"."600275"."termination"]
+origin = "filing"
+date = "2022-06-16"
+title = "湖北武昌鱼股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-16/1213721133.PDF"
+announcement_id = "1213721133"
+
+["identity"."boundary_overrides"."600277"]
+delisting = 20240718
+source = "filing:1220616152; 2024-07-12; 亿利洁能股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2024-07-12/1220616152.PDF"
+sid = "CN.EQ.SSE.600277"
+last_listed_day = 20240717
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240717
+daily_last = 20240621
+suspension_last = 20240717
+
+["identity"."boundary_overrides"."600277"."termination"]
+origin = "filing"
+date = "2024-07-12"
+title = "亿利洁能股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-12/1220616152.PDF"
+announcement_id = "1220616152"
+
+["identity"."boundary_overrides"."600290"]
+delisting = 20240116
+source = "filing:1218837789; 2024-01-10; *ST华仪关于股票终止上市暨摘牌的公告; finalpage/2024-01-10/1218837789.PDF"
+sid = "CN.EQ.SSE.600290"
+last_listed_day = 20240115
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240115
+daily_last = 20231225
+suspension_last = 20240115
+
+["identity"."boundary_overrides"."600290"."termination"]
+origin = "filing"
+date = "2024-01-10"
+title = "*ST华仪关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-01-10/1218837789.PDF"
+announcement_id = "1218837789"
+
+["identity"."boundary_overrides"."600291"]
+delisting = 20220614
+source = "filing:1213632403; 2022-06-08; 西水股份关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-08/1213632403.PDF"
+sid = "CN.EQ.SSE.600291"
+last_listed_day = 20220613
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220516
+daily_last = 20220607
+suspension_last = 20220613
+
+["identity"."boundary_overrides"."600291"."termination"]
+origin = "filing"
+date = "2022-06-08"
+title = "西水股份关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-08/1213632403.PDF"
+announcement_id = "1213632403"
+
+["identity"."boundary_overrides"."600297"]
+delisting = 20240828
+source = "equity_announcement.parquet:row=5173632,sid=CN.EQ.SSE.600297; 2024-08-22; 广汇汽车服务集团股份公司关于公司股票及可转换公司债券终止上市暨摘牌的公告; http://static.cninfo.com.cn/finalpage/2024-08-22/1220939004.PDF"
+sid = "CN.EQ.SSE.600297"
+last_listed_day = 20240827
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240827
+daily_last = 20240717
+suspension_last = 20240827
+
+["identity"."boundary_overrides"."600297"."termination"]
+origin = "equity_announcement"
+date = "2024-08-22"
+title = "广汇汽车服务集团股份公司关于公司股票及可转换公司债券终止上市暨摘牌的公告"
+url = "http://static.cninfo.com.cn/finalpage/2024-08-22/1220939004.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 5173632
+sid = "CN.EQ.SSE.600297"
+
+["identity"."boundary_overrides"."600306"]
+delisting = 20240626
+source = "filing:1220401741; 2024-06-20; 沈阳商业城股份有限公司股票终止上市暨摘牌的公告; finalpage/2024-06-20/1220401741.PDF"
+sid = "CN.EQ.SSE.600306"
+last_listed_day = 20240625
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240528
+daily_last = 20240619
+suspension_last = 20240625
+
+["identity"."boundary_overrides"."600306"."termination"]
+origin = "filing"
+date = "2024-06-20"
+title = "沈阳商业城股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-20/1220401741.PDF"
+announcement_id = "1220401741"
+
+["identity"."boundary_overrides"."600311"]
+delisting = 20230327
+source = "filing:1216169769; 2023-03-21; 甘肃荣华实业（集团）股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2023-03-21/1216169769.PDF"
+sid = "CN.EQ.SSE.600311"
+last_listed_day = 20230324
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230324
+daily_last = 20230302
+suspension_last = 20230324
+
+["identity"."boundary_overrides"."600311"."termination"]
+origin = "filing"
+date = "2023-03-21"
+title = "甘肃荣华实业（集团）股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-03-21/1216169769.PDF"
+announcement_id = "1216169769"
+
+["identity"."boundary_overrides"."600317"]
+delisting = 20210129
+source = "filing:1209187730; 2021-01-26; 关于公司股票终止上市的公告; finalpage/2021-01-26/1209187730.PDF"
+sid = "CN.EQ.SSE.600317"
+last_listed_day = 20210128
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210128
+daily_last = 20210114
+suspension_last = 20210128
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."600317"."termination"]
+origin = "filing"
+date = "2021-01-26"
+title = "关于公司股票终止上市的公告"
+url = "finalpage/2021-01-26/1209187730.PDF"
+announcement_id = "1209187730"
+
+["identity"."boundary_overrides"."600321"]
+delisting = 20240627
+source = "filing:1220416714; 2024-06-21; 关于公司股票终止上市暨摘牌的公告.docx; finalpage/2024-06-21/1220416714.PDF"
+sid = "CN.EQ.SSE.600321"
+last_listed_day = 20240626
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240626
+daily_last = 20240530
+suspension_last = 20240626
+
+["identity"."boundary_overrides"."600321"."termination"]
+origin = "filing"
+date = "2024-06-21"
+title = "关于公司股票终止上市暨摘牌的公告.docx"
+url = "finalpage/2024-06-21/1220416714.PDF"
+announcement_id = "1220416714"
+
+["identity"."boundary_overrides"."600355"]
+delisting = 20260427
+source = "filing:1225127344; 2026-04-21; 精伦电子股票终止上市暨摘牌的公告; finalpage/2026-04-21/1225127344.PDF"
+sid = "CN.EQ.SSE.600355"
+last_listed_day = 20260424
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260424
+daily_last = 20260403
+suspension_last = 20260424
+
+["identity"."boundary_overrides"."600355"."termination"]
+origin = "filing"
+date = "2026-04-21"
+title = "精伦电子股票终止上市暨摘牌的公告"
+url = "finalpage/2026-04-21/1225127344.PDF"
+announcement_id = "1225127344"
+
+["identity"."boundary_overrides"."600385"]
+delisting = 20220707
+source = "filing:1213897741; 2022-07-01; 山东金泰集团股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2022-07-01/1213897741.PDF"
+sid = "CN.EQ.SSE.600385"
+last_listed_day = 20220706
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220609
+daily_last = 20220630
+suspension_last = 20220706
+
+["identity"."boundary_overrides"."600385"."termination"]
+origin = "filing"
+date = "2022-07-01"
+title = "山东金泰集团股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-07-01/1213897741.PDF"
+announcement_id = "1213897741"
+
+["identity"."boundary_overrides"."600387"]
+delisting = 20250711
+source = "filing:1224085581; 2025-07-05; 海越能源股票终止上市暨摘牌的公告; finalpage/2025-07-05/1224085581.PDF"
+sid = "CN.EQ.SSE.600387"
+last_listed_day = 20250710
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250613
+daily_last = 20250704
+suspension_last = 20250710
+
+["identity"."boundary_overrides"."600387"."termination"]
+origin = "filing"
+date = "2025-07-05"
+title = "海越能源股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-05/1224085581.PDF"
+announcement_id = "1224085581"
+
+["identity"."boundary_overrides"."600393"]
+delisting = 20230718
+source = "filing:1217274140; 2023-07-12; 广州粤泰集团股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2023-07-12/1217274140.PDF"
+sid = "CN.EQ.SSE.600393"
+last_listed_day = 20230717
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230717
+daily_last = 20230608
+suspension_last = 20230717
+
+["identity"."boundary_overrides"."600393"."termination"]
+origin = "filing"
+date = "2023-07-12"
+title = "广州粤泰集团股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-12/1217274140.PDF"
+announcement_id = "1217274140"
+
+["identity"."boundary_overrides"."600421"]
+delisting = 20260626
+source = "filing:1225380878; 2026-06-23; 华嵘控股股票终止上市暨摘牌的公告; finalpage/2026-06-23/1225380878.PDF"
+sid = "CN.EQ.SSE.600421"
+last_listed_day = 20260625
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260529
+daily_last = 20260622
+suspension_last = 20260625
+
+["identity"."boundary_overrides"."600421"."termination"]
+origin = "filing"
+date = "2026-06-23"
+title = "华嵘控股股票终止上市暨摘牌的公告"
+url = "finalpage/2026-06-23/1225380878.PDF"
+announcement_id = "1225380878"
+
+["identity"."boundary_overrides"."600462"]
+delisting = 20250721
+source = "filing:1224162347; 2025-07-15; 关于股票终止上市暨摘牌的公告; finalpage/2025-07-15/1224162347.PDF"
+sid = "CN.EQ.SSE.600462"
+last_listed_day = 20250718
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250623
+daily_last = 20250714
+suspension_last = 20250718
+
+["identity"."boundary_overrides"."600462"."termination"]
+origin = "filing"
+date = "2025-07-15"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-15/1224162347.PDF"
+announcement_id = "1224162347"
+
+["identity"."boundary_overrides"."600466"]
+delisting = 20230606
+source = "filing:1216945256; 2023-05-31; 蓝光发展关于股票终止上市暨摘牌的公告; finalpage/2023-05-31/1216945256.PDF"
+sid = "CN.EQ.SSE.600466"
+last_listed_day = 20230605
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230605
+daily_last = 20230509
+suspension_last = 20230605
+
+["identity"."boundary_overrides"."600466"."termination"]
+origin = "filing"
+date = "2023-05-31"
+title = "蓝光发展关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-05-31/1216945256.PDF"
+announcement_id = "1216945256"
+
+["identity"."boundary_overrides"."600485"]
+delisting = 20210602
+source = "filing:1210086371; 2021-05-26; 北京信威科技集团股份有限公司关于股票摘牌后转入股转系统相关事项的公告; finalpage/2021-05-26/1210086371.PDF | filing:1210086370; 2021-05-26; 北京信威科技集团股份有限公司关于公司股票终止上市的公告; finalpage/2021-05-26/1210086370.PDF"
+sid = "CN.EQ.SSE.600485"
+last_listed_day = 20210601
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210601
+daily_last = 20200420
+suspension_last = 20200514
+
+["identity"."boundary_overrides"."600485"."termination"]
+origin = "filing"
+date = "2021-05-26"
+title = "北京信威科技集团股份有限公司关于股票摘牌后转入股转系统相关事项的公告"
+url = "finalpage/2021-05-26/1210086371.PDF"
+announcement_id = "1210086371"
+
+["identity"."boundary_overrides"."600485"."supplemental_termination"]
+origin = "filing"
+date = "2021-05-26"
+title = "北京信威科技集团股份有限公司关于公司股票终止上市的公告"
+url = "finalpage/2021-05-26/1210086370.PDF"
+announcement_id = "1210086370"
+
+["identity"."boundary_overrides"."600532"]
+delisting = 20230628
+source = "filing:1217099175; 2023-06-20; 上海智汇未来医疗服务股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2023-06-20/1217099175.PDF"
+sid = "CN.EQ.SSE.600532"
+last_listed_day = 20230627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230601
+daily_last = 20230619
+suspension_last = 20230627
+
+["identity"."boundary_overrides"."600532"."termination"]
+origin = "filing"
+date = "2023-06-20"
+title = "上海智汇未来医疗服务股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-20/1217099175.PDF"
+announcement_id = "1217099175"
+
+["identity"."boundary_overrides"."600555"]
+delisting = 20220713
+source = "filing:1213974042; 2022-07-07; 退市海创关于公司股票终止上市暨摘牌的公告; finalpage/2022-07-07/1213974042.PDF"
+sid = "CN.EQ.SSE.600555"
+last_listed_day = 20220712
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220615
+daily_last = 20220706
+suspension_last = 20220712
+
+["identity"."boundary_overrides"."600555"."termination"]
+origin = "filing"
+date = "2022-07-07"
+title = "退市海创关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-07-07/1213974042.PDF"
+announcement_id = "1213974042"
+
+["identity"."boundary_overrides"."600565"]
+delisting = 20240807
+source = "filing:1220765852; 2024-08-01; ST迪马股票终止上市暨摘牌公告; finalpage/2024-08-01/1220765852.PDF"
+sid = "CN.EQ.SSE.600565"
+last_listed_day = 20240806
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240806
+daily_last = 20240621
+suspension_last = 20240806
+
+["identity"."boundary_overrides"."600565"."termination"]
+origin = "filing"
+date = "2024-08-01"
+title = "ST迪马股票终止上市暨摘牌公告"
+url = "finalpage/2024-08-01/1220765852.PDF"
+announcement_id = "1220765852"
+
+["identity"."boundary_overrides"."600599"]
+delisting = 20260626
+source = "filing:1225381698; 2026-06-23; 退市熊猫关于股票终止上市暨摘牌的公告; finalpage/2026-06-23/1225381698.PDF"
+sid = "CN.EQ.SSE.600599"
+last_listed_day = 20260625
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260529
+daily_last = 20260622
+suspension_last = 20260625
+
+["identity"."boundary_overrides"."600599"."termination"]
+origin = "filing"
+date = "2026-06-23"
+title = "退市熊猫关于股票终止上市暨摘牌的公告"
+url = "finalpage/2026-06-23/1225381698.PDF"
+announcement_id = "1225381698"
+
+["identity"."boundary_overrides"."600608"]
+delisting = 20260703
+source = "filing:1225396843; 2026-06-30; 退市沪科证券终止上市暨摘牌的公告; finalpage/2026-06-30/1225396843.PDF"
+sid = "CN.EQ.SSE.600608"
+last_listed_day = 20260702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260605
+daily_last = 20260629
+suspension_last = 20260702
+
+["identity"."boundary_overrides"."600608"."termination"]
+origin = "filing"
+date = "2026-06-30"
+title = "退市沪科证券终止上市暨摘牌的公告"
+url = "finalpage/2026-06-30/1225396843.PDF"
+announcement_id = "1225396843"
+
+["identity"."boundary_overrides"."600614"]
+delisting = 20210721
+source = "filing:1210484693; 2021-07-15; 鹏起科技发展股份有限公司关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2021-07-15/1210484693.PDF"
+sid = "CN.EQ.SSE.600614"
+last_listed_day = 20210720
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210601
+daily_last = 20210714
+suspension_last = 20210720
+
+["identity"."boundary_overrides"."600614"."termination"]
+origin = "filing"
+date = "2021-07-15"
+title = "鹏起科技发展股份有限公司关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2021-07-15/1210484693.PDF"
+announcement_id = "1210484693"
+
+["identity"."boundary_overrides"."600634"]
+delisting = 20210721
+source = "filing:1210485822; 2021-07-15; 上海富控互动娱乐股份有限公司关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2021-07-15/1210485822.PDF"
+sid = "CN.EQ.SSE.600634"
+last_listed_day = 20210720
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210601
+daily_last = 20210714
+suspension_last = 20210720
+
+["identity"."boundary_overrides"."600634"."termination"]
+origin = "filing"
+date = "2021-07-15"
+title = "上海富控互动娱乐股份有限公司关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2021-07-15/1210485822.PDF"
+announcement_id = "1210485822"
+
+["identity"."boundary_overrides"."600636"]
+delisting = 20260629
+source = "filing:1225381763; 2026-06-23; 国新文化控股股份有限公司证券终止上市暨摘牌的公告; finalpage/2026-06-23/1225381763.PDF"
+sid = "CN.EQ.SSE.600636"
+last_listed_day = 20260626
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260529
+daily_last = 20260622
+suspension_last = 20260626
+
+["identity"."boundary_overrides"."600636"."termination"]
+origin = "filing"
+date = "2026-06-23"
+title = "国新文化控股股份有限公司证券终止上市暨摘牌的公告"
+url = "finalpage/2026-06-23/1225381763.PDF"
+announcement_id = "1225381763"
+
+["identity"."boundary_overrides"."600647"]
+delisting = 20240703
+source = "filing:1220465487; 2024-06-27; 退市同达关于公司股票终止上市暨摘牌的公告; finalpage/2024-06-27/1220465487.PDF"
+sid = "CN.EQ.SSE.600647"
+last_listed_day = 20240702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240604
+daily_last = 20240626
+suspension_last = 20240702
+
+["identity"."boundary_overrides"."600647"."termination"]
+origin = "filing"
+date = "2024-06-27"
+title = "退市同达关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-27/1220465487.PDF"
+announcement_id = "1220465487"
+
+["identity"."boundary_overrides"."600652"]
+delisting = 20220621
+source = "filing:1213720348; 2022-06-16; 上海游久游戏股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2022-06-16/1213720348.PDF"
+sid = "CN.EQ.SSE.600652"
+last_listed_day = 20220620
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220524
+daily_last = 20220615
+suspension_last = 20220620
+
+["identity"."boundary_overrides"."600652"."termination"]
+origin = "filing"
+date = "2022-06-16"
+title = "上海游久游戏股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-16/1213720348.PDF"
+announcement_id = "1213720348"
+
+["identity"."boundary_overrides"."600677"]
+delisting = 20210326
+source = "filing:1209371699; 2021-03-12; 关于股票摘牌后转入股转系统相关事项的公告; finalpage/2021-03-12/1209371699.PDF | filing:1209371698; 2021-03-12; 关于公司股票终止上市的公告; finalpage/2021-03-12/1209371698.PDF"
+sid = "CN.EQ.SSE.600677"
+last_listed_day = 20210325
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210325
+daily_last = 20200429
+suspension_last = 20200528
+
+["identity"."boundary_overrides"."600677"."termination"]
+origin = "filing"
+date = "2021-03-12"
+title = "关于股票摘牌后转入股转系统相关事项的公告"
+url = "finalpage/2021-03-12/1209371699.PDF"
+announcement_id = "1209371699"
+
+["identity"."boundary_overrides"."600677"."supplemental_termination"]
+origin = "filing"
+date = "2021-03-12"
+title = "关于公司股票终止上市的公告"
+url = "finalpage/2021-03-12/1209371698.PDF"
+announcement_id = "1209371698"
+
+["identity"."boundary_overrides"."600687"]
+delisting = 20210303
+source = "filing:1209300864; 2021-02-25; 退市刚泰关于退市整理期结束及摘牌后续有关事项安排的公告; finalpage/2021-02-25/1209300864.PDF"
+sid = "CN.EQ.SSE.600687"
+last_listed_day = 20210302
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210106
+daily_last = 20210224
+suspension_last = 20210302
+
+["identity"."boundary_overrides"."600687"."termination"]
+origin = "filing"
+date = "2021-02-25"
+title = "退市刚泰关于退市整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2021-02-25/1209300864.PDF"
+announcement_id = "1209300864"
+
+["identity"."boundary_overrides"."600695"]
+delisting = 20220614
+source = "filing:1213632761; 2022-06-08; 绿庭投资股票终止上市暨摘牌的公告; finalpage/2022-06-08/1213632761.PDF"
+sid = "CN.EQ.SSE.600695"
+last_listed_day = 20220613
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220516
+daily_last = 20220607
+suspension_last = 20220613
+
+["identity"."boundary_overrides"."600695"."termination"]
+origin = "filing"
+date = "2022-06-08"
+title = "绿庭投资股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-08/1213632761.PDF"
+announcement_id = "1213632761"
+
+["identity"."boundary_overrides"."600696"]
+delisting = 20260629
+source = "filing:1225381658; 2026-06-23; 关于公司股票终止上市暨摘牌的公告; finalpage/2026-06-23/1225381658.PDF"
+sid = "CN.EQ.SSE.600696"
+last_listed_day = 20260626
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260529
+daily_last = 20260622
+suspension_last = 20260626
+
+["identity"."boundary_overrides"."600696"."termination"]
+origin = "filing"
+date = "2026-06-23"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-06-23/1225381658.PDF"
+announcement_id = "1225381658"
+
+["identity"."boundary_overrides"."600701"]
+delisting = 20210430
+source = "filing:1209818865; 2021-04-27; 哈尔滨工大高新技术产业开发股份有限公司关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2021-04-27/1209818865.PDF"
+sid = "CN.EQ.SSE.600701"
+last_listed_day = 20210429
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210312
+daily_last = 20210426
+suspension_last = 20210429
+
+["identity"."boundary_overrides"."600701"."termination"]
+origin = "filing"
+date = "2021-04-27"
+title = "哈尔滨工大高新技术产业开发股份有限公司关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2021-04-27/1209818865.PDF"
+announcement_id = "1209818865"
+
+["identity"."boundary_overrides"."600705"]
+delisting = 20250527
+source = "filing:1223629355; 2025-05-22; 中航产融关于股票终止上市暨摘牌的公告; finalpage/2025-05-22/1223629355.PDF"
+sid = "CN.EQ.SSE.600705"
+last_listed_day = 20250526
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250526
+daily_last = 20250402
+suspension_last = 20250526
+
+["identity"."boundary_overrides"."600705"."termination"]
+origin = "filing"
+date = "2025-05-22"
+title = "中航产融关于股票终止上市暨摘牌的公告"
+url = "finalpage/2025-05-22/1223629355.PDF"
+announcement_id = "1223629355"
+
+["identity"."boundary_overrides"."600723"]
+delisting = 20211022
+source = "filing:1211270389; 2021-10-15; 北京首商集团股份有限公司关于公司股票终止上市的公告; finalpage/2021-10-15/1211270389.PDF"
+sid = "CN.EQ.SSE.600723"
+last_listed_day = 20211021
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20211021
+daily_last = 20210915
+suspension_last = 20211021
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."600723"."termination"]
+origin = "filing"
+date = "2021-10-15"
+title = "北京首商集团股份有限公司关于公司股票终止上市的公告"
+url = "finalpage/2021-10-15/1211270389.PDF"
+announcement_id = "1211270389"
+
+["identity"."boundary_overrides"."600766"]
+delisting = 20240703
+source = "filing:1220467284; 2024-06-27; 烟台园城黄金股份有限公司股票终止上市暨摘牌的公告; finalpage/2024-06-27/1220467284.PDF"
+sid = "CN.EQ.SSE.600766"
+last_listed_day = 20240702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240604
+daily_last = 20240626
+suspension_last = 20240702
+
+["identity"."boundary_overrides"."600766"."termination"]
+origin = "filing"
+date = "2024-06-27"
+title = "烟台园城黄金股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-27/1220467284.PDF"
+announcement_id = "1220467284"
+
+["identity"."boundary_overrides"."600767"]
+delisting = 20230629
+source = "filing:1217106090; 2023-06-21; 运盛医疗：关于公司股票终止上市暨摘牌的公告; finalpage/2023-06-21/1217106090.PDF"
+sid = "CN.EQ.SSE.600767"
+last_listed_day = 20230628
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230601
+daily_last = 20230620
+suspension_last = 20230628
+
+["identity"."boundary_overrides"."600767"."termination"]
+origin = "filing"
+date = "2023-06-21"
+title = "运盛医疗：关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-21/1217106090.PDF"
+announcement_id = "1217106090"
+
+["identity"."boundary_overrides"."600781"]
+delisting = 20230628
+source = "filing:1217100072; 2023-06-20; 辅仁药业集团制药股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2023-06-20/1217100072.PDF"
+sid = "CN.EQ.SSE.600781"
+last_listed_day = 20230627
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230601
+daily_last = 20230619
+suspension_last = 20230627
+
+["identity"."boundary_overrides"."600781"."termination"]
+origin = "filing"
+date = "2023-06-20"
+title = "辅仁药业集团制药股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-20/1217100072.PDF"
+announcement_id = "1217100072"
+
+["identity"."boundary_overrides"."600804"]
+delisting = 20250703
+source = "filing:1224042045; 2025-07-01; 鹏博士股票终止上市暨摘牌的公告; finalpage/2025-07-01/1224042045.PDF"
+sid = "CN.EQ.SSE.600804"
+last_listed_day = 20250702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250609
+daily_last = 20250630
+suspension_last = 20250702
+
+["identity"."boundary_overrides"."600804"."termination"]
+origin = "filing"
+date = "2025-07-01"
+title = "鹏博士股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-01/1224042045.PDF"
+announcement_id = "1224042045"
+
+["identity"."boundary_overrides"."600811"]
+delisting = 20250430
+source = "filing:1223375841; 2025-04-29; *ST东方股票终止上市暨摘牌的公告; finalpage/2025-04-29/1223375841.PDF"
+sid = "CN.EQ.SSE.600811"
+last_listed_day = 20250429
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250429
+daily_last = 20250414
+suspension_last = 20250429
+
+["identity"."boundary_overrides"."600811"."termination"]
+origin = "filing"
+date = "2025-04-29"
+title = "*ST东方股票终止上市暨摘牌的公告"
+url = "finalpage/2025-04-29/1223375841.PDF"
+announcement_id = "1223375841"
+
+["identity"."boundary_overrides"."600823"]
+delisting = 20240614
+source = "filing:1220302363; 2024-06-08; 世茂股份关于公司股票终止上市暨摘牌的公告; finalpage/2024-06-08/1220302363.PDF"
+sid = "CN.EQ.SSE.600823"
+last_listed_day = 20240613
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240613
+daily_last = 20240515
+suspension_last = 20240613
+
+["identity"."boundary_overrides"."600823"."termination"]
+origin = "filing"
+date = "2024-06-08"
+title = "世茂股份关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-08/1220302363.PDF"
+announcement_id = "1220302363"
+
+["identity"."boundary_overrides"."600836"]
+delisting = 20240711
+source = "filing:1220534953; 2024-07-05; *ST易连股票终止上市暨摘牌的公告; finalpage/2024-07-05/1220534953.PDF"
+sid = "CN.EQ.SSE.600836"
+last_listed_day = 20240710
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240710
+daily_last = 20240617
+suspension_last = 20240710
+
+["identity"."boundary_overrides"."600836"."termination"]
+origin = "filing"
+date = "2024-07-05"
+title = "*ST易连股票终止上市暨摘牌的公告"
+url = "finalpage/2024-07-05/1220534953.PDF"
+announcement_id = "1220534953"
+
+["identity"."boundary_overrides"."600837"]
+delisting = 20250304
+source = "filing:1222637571; 2025-02-26; 海通证券股份有限公司关于公司A股股票终止上市的公告; finalpage/2025-02-26/1222637571.PDF"
+sid = "CN.EQ.SSE.600837"
+last_listed_day = 20250303
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250303
+daily_last = 20250205
+suspension_last = 20250303
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."600837"."termination"]
+origin = "filing"
+date = "2025-02-26"
+title = "海通证券股份有限公司关于公司A股股票终止上市的公告"
+url = "finalpage/2025-02-26/1222637571.PDF"
+announcement_id = "1222637571"
+
+["identity"."boundary_overrides"."600856"]
+delisting = 20220622
+source = "filing:1213721335; 2022-06-16; 关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-16/1213721335.PDF"
+sid = "CN.EQ.SSE.600856"
+last_listed_day = 20220621
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220524
+daily_last = 20220615
+suspension_last = 20220621
+
+["identity"."boundary_overrides"."600856"."termination"]
+origin = "filing"
+date = "2022-06-16"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-16/1213721335.PDF"
+announcement_id = "1213721335"
+
+["identity"."boundary_overrides"."600870"]
+delisting = 20220630
+source = "filing:1213804745; 2022-06-24; 厦门华侨电子股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-24/1213804745.PDF"
+sid = "CN.EQ.SSE.600870"
+last_listed_day = 20220629
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220601
+daily_last = 20220623
+suspension_last = 20220629
+
+["identity"."boundary_overrides"."600870"."termination"]
+origin = "filing"
+date = "2022-06-24"
+title = "厦门华侨电子股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-24/1213804745.PDF"
+announcement_id = "1213804745"
+
+["identity"."boundary_overrides"."600890"]
+delisting = 20220621
+source = "filing:1213721296; 2022-06-16; 中房置业股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2022-06-16/1213721296.PDF"
+sid = "CN.EQ.SSE.600890"
+last_listed_day = 20220620
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220524
+daily_last = 20220615
+suspension_last = 20220620
+
+["identity"."boundary_overrides"."600890"."termination"]
+origin = "filing"
+date = "2022-06-16"
+title = "中房置业股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-06-16/1213721296.PDF"
+announcement_id = "1213721296"
+
+["identity"."boundary_overrides"."600891"]
+delisting = 20210512
+source = "filing:1209891310; 2021-05-06; 哈尔滨秋林集团股份有限公司关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2021-05-06/1209891310.PDF"
+sid = "CN.EQ.SSE.600891"
+last_listed_day = 20210511
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210318
+daily_last = 20210430
+suspension_last = 20210511
+
+["identity"."boundary_overrides"."600891"."termination"]
+origin = "filing"
+date = "2021-05-06"
+title = "哈尔滨秋林集团股份有限公司关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2021-05-06/1209891310.PDF"
+announcement_id = "1209891310"
+
+["identity"."boundary_overrides"."600896"]
+delisting = 20220725
+source = "filing:1214065138; 2022-07-19; 览海医疗关于公司股票终止上市暨摘牌的公告; finalpage/2022-07-19/1214065138.PDF"
+sid = "CN.EQ.SSE.600896"
+last_listed_day = 20220722
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220627
+daily_last = 20220718
+suspension_last = 20220722
+
+["identity"."boundary_overrides"."600896"."termination"]
+origin = "filing"
+date = "2022-07-19"
+title = "览海医疗关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-07-19/1214065138.PDF"
+announcement_id = "1214065138"
+
+["identity"."boundary_overrides"."600898"]
+delisting = 20250210
+source = "filing:1222441083; 2025-01-27; 国美通讯设备股份有限公司股票终止上市暨摘牌的公告; finalpage/2025-01-27/1222441083.PDF"
+sid = "CN.EQ.SSE.600898"
+last_listed_day = 20250207
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250207
+daily_last = 20250110
+suspension_last = 20250207
+
+["identity"."boundary_overrides"."600898"."termination"]
+origin = "filing"
+date = "2025-01-27"
+title = "国美通讯设备股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-01-27/1222441083.PDF"
+announcement_id = "1222441083"
+
+["identity"."boundary_overrides"."600978"]
+delisting = 20210322
+source = "filing:1209386169; 2021-03-16; *ST宜生：关于股票摘牌后转入股转系统相关事项的公告; finalpage/2021-03-16/1209386169.PDF | filing:1209386168; 2021-03-16; *ST宜生：关于公司股票终止上市的公告; finalpage/2021-03-16/1209386168.PDF"
+sid = "CN.EQ.SSE.600978"
+last_listed_day = 20210319
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20210319
+daily_last = 20210222
+suspension_last = 20210319
+
+["identity"."boundary_overrides"."600978"."termination"]
+origin = "filing"
+date = "2021-03-16"
+title = "*ST宜生：关于股票摘牌后转入股转系统相关事项的公告"
+url = "finalpage/2021-03-16/1209386169.PDF"
+announcement_id = "1209386169"
+
+["identity"."boundary_overrides"."600978"."supplemental_termination"]
+origin = "filing"
+date = "2021-03-16"
+title = "*ST宜生：关于公司股票终止上市的公告"
+url = "finalpage/2021-03-16/1209386168.PDF"
+announcement_id = "1209386168"
+
+["identity"."boundary_overrides"."601028"]
+delisting = 20250527
+source = "filing:1223607424; 2025-05-21; 关于股票终止上市暨摘牌的公告; finalpage/2025-05-21/1223607424.PDF"
+sid = "CN.EQ.SSE.601028"
+last_listed_day = 20250526
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250526
+daily_last = 20250326
+suspension_last = 20250526
+
+["identity"."boundary_overrides"."601028"."termination"]
+origin = "filing"
+date = "2025-05-21"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2025-05-21/1223607424.PDF"
+announcement_id = "1223607424"
+
+["identity"."boundary_overrides"."601059"]
+delisting = 20261019
+source = "equity_announcement.parquet:row=7315229,sid=CN.EQ.SSE.601059; 2026-10-13; 信达证券股份有限公司关于公司A股股票终止上市的公告; http://static.cninfo.com.cn/finalpage/2026-10-13/1225601913.PDF"
+sid = "CN.EQ.SSE.601059"
+last_listed_day = 20261016
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20261016
+daily_last = 20260914
+suspension_last = 20261016
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."601059"."termination"]
+origin = "equity_announcement"
+date = "2026-10-13"
+title = "信达证券股份有限公司关于公司A股股票终止上市的公告"
+url = "http://static.cninfo.com.cn/finalpage/2026-10-13/1225601913.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 7315229
+sid = "CN.EQ.SSE.601059"
+
+["identity"."boundary_overrides"."601198"]
+delisting = 20261019
+source = "equity_announcement.parquet:row=11183644,sid=CN.EQ.SSE.601198; 2026-10-13; 东兴证券股份有限公司关于公司A股股票终止上市的公告; http://static.cninfo.com.cn/finalpage/2026-10-13/1225602055.PDF"
+sid = "CN.EQ.SSE.601198"
+last_listed_day = 20261016
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20261016
+daily_last = 20260914
+suspension_last = 20261016
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."601198"."termination"]
+origin = "equity_announcement"
+date = "2026-10-13"
+title = "东兴证券股份有限公司关于公司A股股票终止上市的公告"
+url = "http://static.cninfo.com.cn/finalpage/2026-10-13/1225602055.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 11183644
+sid = "CN.EQ.SSE.601198"
+
+["identity"."boundary_overrides"."601258"]
+delisting = 20230630
+source = "filing:1217116389; 2023-06-22; 关于股票终止上市暨摘牌的公告; finalpage/2023-06-22/1217116389.PDF"
+sid = "CN.EQ.SSE.601258"
+last_listed_day = 20230629
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230629
+daily_last = 20230524
+suspension_last = 20230629
+
+["identity"."boundary_overrides"."601258"."termination"]
+origin = "filing"
+date = "2023-06-22"
+title = "关于股票终止上市暨摘牌的公告"
+url = "finalpage/2023-06-22/1217116389.PDF"
+announcement_id = "1217116389"
+
+["identity"."boundary_overrides"."601558"]
+delisting = 20200702
+source = "filing:1207954579; 2020-06-24; 关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2020-06-24/1207954579.PDF"
+sid = "CN.EQ.SSE.601558"
+last_listed_day = 20200701
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20200512
+daily_last = 20200623
+suspension_last = 20200701
+
+["identity"."boundary_overrides"."601558"."termination"]
+origin = "filing"
+date = "2020-06-24"
+title = "关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2020-06-24/1207954579.PDF"
+announcement_id = "1207954579"
+
+["identity"."boundary_overrides"."601989"]
+delisting = 20250905
+source = "filing:1224625027; 2025-08-30; 中国重工关于公司股票终止上市的公告; finalpage/2025-08-30/1224625027.PDF"
+sid = "CN.EQ.SSE.601989"
+last_listed_day = 20250904
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250904
+daily_last = 20250812
+suspension_last = 20250904
+terminal_evidence_note = "经核定的吸收合并/主动终止上市案例；采用公司（A股）股票终止上市正式公告。"
+
+["identity"."boundary_overrides"."601989"."termination"]
+origin = "filing"
+date = "2025-08-30"
+title = "中国重工关于公司股票终止上市的公告"
+url = "finalpage/2025-08-30/1224625027.PDF"
+announcement_id = "1224625027"
+
+["identity"."boundary_overrides"."603003"]
+delisting = 20250703
+source = "filing:1224042064; 2025-07-01; 股票终止上市暨摘牌的公告; finalpage/2025-07-01/1224042064.PDF"
+sid = "CN.EQ.SSE.603003"
+last_listed_day = 20250702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250609
+daily_last = 20250630
+suspension_last = 20250702
+
+["identity"."boundary_overrides"."603003"."termination"]
+origin = "filing"
+date = "2025-07-01"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2025-07-01/1224042064.PDF"
+announcement_id = "1224042064"
+
+["identity"."boundary_overrides"."603056"]
+delisting = 20260331
+source = "filing:1225030503; 2026-03-26; 德邦物流股份有限公司股票终止上市暨摘牌的公告; finalpage/2026-03-26/1225030503.PDF"
+sid = "CN.EQ.SSE.603056"
+last_listed_day = 20260330
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260330
+daily_last = 20260120
+suspension_last = 20260330
+
+["identity"."boundary_overrides"."603056"."termination"]
+origin = "filing"
+date = "2026-03-26"
+title = "德邦物流股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-03-26/1225030503.PDF"
+announcement_id = "1225030503"
+
+["identity"."boundary_overrides"."603133"]
+delisting = 20240703
+source = "filing:1220467785; 2024-06-27; 碳元科技股份有限公司股票终止上市暨摘牌的公告; finalpage/2024-06-27/1220467785.PDF"
+sid = "CN.EQ.SSE.603133"
+last_listed_day = 20240702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240604
+daily_last = 20240626
+suspension_last = 20240702
+
+["identity"."boundary_overrides"."603133"."termination"]
+origin = "filing"
+date = "2024-06-27"
+title = "碳元科技股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-06-27/1220467785.PDF"
+announcement_id = "1220467785"
+
+["identity"."boundary_overrides"."603157"]
+delisting = 20220524
+source = "filing:1213384131; 2022-05-18; 新疆拉夏贝尔服饰股份有限公司关于整理期结束及摘牌后续有关事项安排的公告; finalpage/2022-05-18/1213384131.PDF"
+sid = "CN.EQ.SSE.603157"
+last_listed_day = 20220523
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220421
+daily_last = 20220517
+suspension_last = 20220523
+
+["identity"."boundary_overrides"."603157"."termination"]
+origin = "filing"
+date = "2022-05-18"
+title = "新疆拉夏贝尔服饰股份有限公司关于整理期结束及摘牌后续有关事项安排的公告"
+url = "finalpage/2022-05-18/1213384131.PDF"
+announcement_id = "1213384131"
+
+["identity"."boundary_overrides"."603388"]
+delisting = 20251205
+source = "filing:1224836060; 2025-11-29; 元成环境股份有限公司关于股票终止上市暨摘牌公告; finalpage/2025-11-29/1224836060.PDF"
+sid = "CN.EQ.SSE.603388"
+last_listed_day = 20251204
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20251204
+daily_last = 20251110
+suspension_last = 20251204
+
+["identity"."boundary_overrides"."603388"."termination"]
+origin = "filing"
+date = "2025-11-29"
+title = "元成环境股份有限公司关于股票终止上市暨摘牌公告"
+url = "finalpage/2025-11-29/1224836060.PDF"
+announcement_id = "1224836060"
+
+["identity"."boundary_overrides"."603555"]
+delisting = 20240329
+source = "filing:1219388582; 2024-03-23; 贵人鸟股份有限公司关于股票终止上市暨摘牌的公告; finalpage/2024-03-23/1219388582.PDF"
+sid = "CN.EQ.SSE.603555"
+last_listed_day = 20240328
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240328
+daily_last = 20240307
+suspension_last = 20240328
+
+["identity"."boundary_overrides"."603555"."termination"]
+origin = "filing"
+date = "2024-03-23"
+title = "贵人鸟股份有限公司关于股票终止上市暨摘牌的公告"
+url = "finalpage/2024-03-23/1219388582.PDF"
+announcement_id = "1219388582"
+
+["identity"."boundary_overrides"."603603"]
+delisting = 20240425
+source = "filing:1219662993; 2024-04-19; 博天环境集团股份有限公司股票终止上市暨摘牌的公告; finalpage/2024-04-19/1219662993.PDF"
+sid = "CN.EQ.SSE.603603"
+last_listed_day = 20240424
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20240326
+daily_last = 20240418
+suspension_last = 20240424
+
+["identity"."boundary_overrides"."603603"."termination"]
+origin = "filing"
+date = "2024-04-19"
+title = "博天环境集团股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2024-04-19/1219662993.PDF"
+announcement_id = "1219662993"
+
+["identity"."boundary_overrides"."603963"]
+delisting = 20250321
+source = "filing:1222807170; 2025-03-15; 大理药业股份有限公司股票终止上市暨摘牌的公告; finalpage/2025-03-15/1222807170.PDF"
+sid = "CN.EQ.SSE.603963"
+last_listed_day = 20250320
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20250320
+daily_last = 20250207
+suspension_last = 20250320
+
+["identity"."boundary_overrides"."603963"."termination"]
+origin = "filing"
+date = "2025-03-15"
+title = "大理药业股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2025-03-15/1222807170.PDF"
+announcement_id = "1222807170"
+
+["identity"."boundary_overrides"."603996"]
+delisting = 20220524
+source = "filing:1213383837; 2022-05-18; 中新科技集团股份有限公司股票终止上市暨摘牌的公告; finalpage/2022-05-18/1213383837.PDF"
+sid = "CN.EQ.SSE.603996"
+last_listed_day = 20220523
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20220421
+daily_last = 20220517
+suspension_last = 20220523
+
+["identity"."boundary_overrides"."603996"."termination"]
+origin = "filing"
+date = "2022-05-18"
+title = "中新科技集团股份有限公司股票终止上市暨摘牌的公告"
+url = "finalpage/2022-05-18/1213383837.PDF"
+announcement_id = "1213383837"
+
+["identity"."boundary_overrides"."605081"]
+delisting = 20260703
+source = "filing:1225396959; 2026-06-30; 上海太和水科技发展股份有限公司关于公司股票终止上市暨摘牌的公告; finalpage/2026-06-30/1225396959.PDF"
+sid = "CN.EQ.SSE.605081"
+last_listed_day = 20260702
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260605
+daily_last = 20260629
+suspension_last = 20260702
+
+["identity"."boundary_overrides"."605081"."termination"]
+origin = "filing"
+date = "2026-06-30"
+title = "上海太和水科技发展股份有限公司关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2026-06-30/1225396959.PDF"
+announcement_id = "1225396959"
+
+["identity"."boundary_overrides"."688086"]
+delisting = 20230707
+source = "filing:1217182444; 2023-07-01; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-01/1217182444.PDF"
+sid = "CN.EQ.SSE.688086"
+last_listed_day = 20230706
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230607
+daily_last = 20230630
+suspension_last = 20230706
+
+["identity"."boundary_overrides"."688086"."termination"]
+origin = "filing"
+date = "2023-07-01"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-01/1217182444.PDF"
+announcement_id = "1217182444"
+
+["identity"."boundary_overrides"."688287"]
+delisting = 20260610
+source = "filing:1225358023; 2026-06-09; 股票终止上市暨摘牌的公告; finalpage/2026-06-09/1225358023.PDF"
+sid = "CN.EQ.SSE.688287"
+last_listed_day = 20260609
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20260518
+daily_last = 20260608
+suspension_last = 20260609
+
+["identity"."boundary_overrides"."688287"."termination"]
+origin = "filing"
+date = "2026-06-09"
+title = "股票终止上市暨摘牌的公告"
+url = "finalpage/2026-06-09/1225358023.PDF"
+announcement_id = "1225358023"
+
+["identity"."boundary_overrides"."688555"]
+delisting = 20230707
+source = "filing:1217184119; 2023-07-01; 关于公司股票终止上市暨摘牌的公告; finalpage/2023-07-01/1217184119.PDF"
+sid = "CN.EQ.SSE.688555"
+last_listed_day = 20230706
+delisting_calendar = "equity_daily.parquet:distinct(trade_date); strictly next trading day"
+snapshot_last = 20230607
+daily_last = 20230630
+suspension_last = 20230706
+
+["identity"."boundary_overrides"."688555"."termination"]
+origin = "filing"
+date = "2023-07-01"
+title = "关于公司股票终止上市暨摘牌的公告"
+url = "finalpage/2023-07-01/1217184119.PDF"
+announcement_id = "1217184119"
+
+["identity"."boundary_overrides"."000333"]
+listing = 20130918
+listing_source = "equity_announcement.parquet:row=13112140,sid=CN.EQ.SZSE.000333; 2013-09-12; 美的集团：发行股份吸收合并广东美的电器股份有限公司上市公告书; http://static.cninfo.com.cn/finalpage/2013-09-12/63073851.PDF | filing:1222951181 年报明确 2013-09-18 A股上市。"
+source = "equity_announcement.parquet:row=13112140,sid=CN.EQ.SZSE.000333; 2013-09-12; 美的集团：发行股份吸收合并广东美的电器股份有限公司上市公告书; http://static.cninfo.com.cn/finalpage/2013-09-12/63073851.PDF | filing:1222951181 年报明确 2013-09-18 A股上市。"
+
+["identity"."boundary_overrides"."000333"."annual_evidence"]
+
+["identity"."boundary_overrides"."000333"."annual_evidence"."1222951181"]
+announcement_id = "1222951181"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1222951181.txt"
+text_sha256 = "5e301139f69ad99e824ec58bcac10e6641be0ed2654a14c323cd1362d8bfd91c"
+char_start = 181971
+char_end_exclusive = 182008
+quote = "于2013 年9 月18 日本公司A 股股票在深圳证券交易所挂牌上市交\n易"
+
+["identity"."boundary_overrides"."000333"."listing_announcement"]
+origin = "equity_announcement"
+date = "2013-09-12"
+title = "美的集团：发行股份吸收合并广东美的电器股份有限公司上市公告书"
+url = "http://static.cninfo.com.cn/finalpage/2013-09-12/63073851.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 13112140
+sid = "CN.EQ.SZSE.000333"
+
+["identity"."boundary_overrides"."601399"]
+listing = 20200608
+listing_source = "equity_announcement.parquet:row=8497114,sid=CN.EQ.SSE.601399; 2020-06-08; 关于公司股票重新上市的提示性公告; http://static.cninfo.com.cn/finalpage/2020-06-08/1207904645.PDF | filing:1223213236 and filing:1225098438 年报明确 2020-06-08 重新上市。"
+source = "equity_announcement.parquet:row=8497114,sid=CN.EQ.SSE.601399; 2020-06-08; 关于公司股票重新上市的提示性公告; http://static.cninfo.com.cn/finalpage/2020-06-08/1207904645.PDF | filing:1223213236 and filing:1225098438 年报明确 2020-06-08 重新上市。"
+
+["identity"."boundary_overrides"."601399"."annual_evidence"]
+
+["identity"."boundary_overrides"."601399"."annual_evidence"."1223213236"]
+announcement_id = "1223213236"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1223213236.txt"
+text_sha256 = "cbd88d94370a4c751f096580da1235062eea510894fcca9fe07822113e2ccbea"
+char_start = 85152
+char_end_exclusive = 85209
+quote = "2020 年6 月8 日，公司股票在\n上海证券交易所重新上市，证券简称为“ST 国重装”，股票代码为601399。"
+
+["identity"."boundary_overrides"."601399"."annual_evidence"."1225098438"]
+announcement_id = "1225098438"
+text_path = "derived/annual_text/parse_v1/pymupdf_2.2/1225098438.txt"
+text_sha256 = "c18e199aa548ba2c07953819edaaa917fb453c6e256c5695dcdb0d848c0e545a"
+char_start = 78167
+char_end_exclusive = 78224
+quote = "2020 年6 月8 日，公司股票在上海\n证券交易所重新上市，证券简称为“ST 国重装”，股票代码为601399。"
+
+["identity"."boundary_overrides"."601399"."listing_announcement"]
+origin = "equity_announcement"
+date = "2020-06-08"
+title = "关于公司股票重新上市的提示性公告"
+url = "http://static.cninfo.com.cn/finalpage/2020-06-08/1207904645.PDF"
+source_file = "derived/harvest_export_20261130/equity_announcement.parquet"
+source_row_1based = 8497114
+sid = "CN.EQ.SSE.601399"

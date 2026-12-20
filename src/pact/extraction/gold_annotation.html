@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年报人工金标标注</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;margin:24px auto;max-width:1400px;padding:0 20px;color:#20252c;background:#f6f7f9}h1{font-size:24px}button,input,select,textarea{font:inherit;padding:7px;border:1px solid #bac4d0;border-radius:5px}button{cursor:pointer;background:white}button.primary{background:#175ab2;color:white}label{display:block;margin:9px 0}input,textarea{box-sizing:border-box;max-width:100%}textarea{width:100%;min-height:80px}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);gap:24px}.panel{background:white;padding:20px;border:1px solid #dce1e8;border-radius:8px}#source{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;max-height:65vh;overflow:auto;user-select:text}#notice{white-space:pre-wrap;color:#8c2600;min-height:24px}#facts li{padding:10px 0;border-bottom:1px solid #ddd}small,.muted{color:#56616f}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#units{max-width:72%}@media(max-width:900px){.layout{grid-template-columns:1fr}}
+</style>
+<style>
+#progress{position:sticky;top:0;z-index:2;background:#fff;border:1px solid #bac4d0;border-radius:6px;padding:10px 14px;font-weight:600}.action-notice{white-space:pre-wrap;min-height:24px;border:1px solid transparent;border-radius:5px;padding:6px 10px;scroll-margin:80px}#notice.error,.action-notice.error{color:#9a1a13;background:#fff0ef;border:2px solid #bd3026;padding:8px 10px}
+</style>
+<style>
+body{max-width:1560px;background:#f3f6f7;margin-top:18px;color:#172c39;font-size:15px}
+h1,h2,p{margin:0 0 .5rem}h2{font-size:18px}h1{font-size:22px}
+#progress{border:0;background:#153950;color:#fff;font-variant-numeric:tabular-nums}
+.panel{min-width:0;border-radius:10px}button:not(:disabled):hover{border-color:#21749a;box-shadow:0 1px 2px #19485924}
+button:focus-visible,summary:focus-visible{outline:3px solid #3297d3}
+#source{background:#f8fafb;border-left:3px solid #bed6df;padding:12px 14px;font:16px/1.9 system-ui,sans-serif;max-height:47vh}
+#subject,#object{width:60%}#notice:empty,.action-notice:empty{display:none}
+#candidates{max-height:155px;overflow:auto}#candidates div{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+#candidates button,#toggle-highlights,#use-as-subject{font-size:14px;border-radius:16px;padding:3px 10px;overflow-wrap:anywhere}
+#candidates button{background:#ebe7fb;color:#513e94;border-color:#dcd3fc}
+#candidates [data-kind=company]{background:#e3efff;color:#185295;border-color:#c4ddfc}
+#candidates [data-kind=region]{background:#ddf4e9;color:#186553;border-color:#b9e5d5}
+#candidates button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+#source::highlight(company){background:#cfe5ff}#source::highlight(region){background:#bfeadb}
+#source::highlight(term){background:#e6dcff}#source::highlight(saved){text-decoration:underline #b67300 2px}
+#source::highlight(current){background:#ffe197;color:#172c39}
+#v4-details{background:#f6f8fa;padding:9px;border-radius:5px}summary{cursor:pointer;color:#35536b;font-size:14px}
+#v4-fields{min-width:0;border:none;padding:0}#v4-fields legend{display:none}
+#save-and-next{background:#006956;color:#fff}.quick{border-top:1px solid #dce1e8;padding-top:12px}
+@media(min-width:901px){.layout>section:first-child{position:sticky;top:54px;align-self:start;max-height:calc(100vh - 85px);overflow:auto}}
+</style>
+<h1>年报人工金标标注 <small>盲标工作台 v2</small></h1>
+<p id="instructions" class="muted">本页仅展示原始年报文本，隐藏模型输出以防偏误。每条事实需点击“保存事实”，再点击“本单元已完整审阅”或“已审阅零事实”，才会计入完成进度。</p>
+<div id="progress" role="status" aria-live="polite">已完成审阅：0 / 200（已标事实单元 0，零事实单元 0）</div>
+<div class="toolbar"><button id="previous">上一单元</button><select id="units"></select><button id="next">下一单元</button><button id="shutdown">保存完成后退出服务</button><button id="export">导出全部修订 JSONL</button><label style="margin:0">导入 JSONL <input id="import" type="file" accept=".jsonl,.json"></label></div>
+<div id="notice" role="status"></div>
+<div class="layout"><section class="panel"><h2 id="metadata"></h2><div id="timing" class="muted"></div><div id="path" class="muted"></div><div class="toolbar"><strong>原文候选</strong><button id="toggle-highlights" aria-pressed="true">隐藏高亮</button><button id="use-as-subject" hidden>设为主语</button></div>
+<div id="candidates" aria-label="原文词法候选"></div><small>点击候选预填，确认关系和证据后再保存。下划线标示已存原句。</small>
+<pre id="source" tabindex="0"></pre><small>在原文中划选后，点击“采用划选原句”或“采用划选主语/客体”。原文保持不变。</small></section>
+<section class="panel"><label>标注人 <input id="annotator" autocomplete="name"></label><div id="revision" class="muted"></div>
+<form id="fact-form"><div class="toolbar"><button type="button" id="quote-selection">采用划选原句</button><button type="button" id="subject-selection">采用划选子公司主语</button><button type="button" id="counterparty-selection">采用划选对手方主语</button><button type="button" id="object-selection">采用划选客体</button></div>
+<label>证据原句<textarea id="quote" readonly></textarea></label><small id="offsets">尚未选择原句</small>
+<label>主语 <input id="subject" required><button type="button" id="issuer">采用本报告发行人</button></label>
+<label>主语身份 <select id="subject-role"><option value="issuer">本报告发行人</option><option value="named_subsidiary_or_affiliate">原文具名子公司或参股公司</option><option value="named_counterparty">原文明示的具名客户或供应商</option></select></label>
+<label>关系 <select id="relation"></select></label><label>客体 <input id="object" required></label><label>客体类型 <select id="object-type"></select></label>
+<label>事实状态 <select id="fact-status"><option value="active">现行有效</option><option value="uncertain">在建、拟建或规划</option><option value="historical_or_terminated">历史、剥离、停产或终止</option></select></label>
+<label>原文明示有效起日 <input type="date" id="valid-from"></label><label>原文明示有效止日 <input type="date" id="valid-to"></label>
+<details id="v4-details" hidden><summary>可选敞口与限定词（extract_v4，非必填，仅原句明示占比/金额/持股比例时展开）</summary>
+<fieldset id="v4-fields" hidden><legend>可选敞口与限定词（extract_v4）</legend>
+<label>敞口指标 <select id="exposure-metric"><option value="">不填写</option><option value="revenue_share_pct">收入占比</option><option value="cost_or_purchase_share_pct">成本或采购占比</option><option value="profit_share_pct">利润占比</option><option value="amount_cny">人民币金额</option><option value="equity_share_pct">持股比例</option><option value="other_share_pct">其他占比</option></select></label>
+<label>原文字面数值 <input id="exposure-value" type="number" step="any"></label>
+<label>原文单位 <select id="exposure-unit"><option value="">不填写</option><option value="%">%</option><option value="yuan">元</option><option value="10k_yuan">万元</option><option value="100m_yuan">亿元</option></select></label>
+<label>敞口原文 <textarea id="exposure-quote"></textarea></label><div class="toolbar"><button type="button" id="exposure-selection">采用划选敞口原文</button><button type="button" id="exposure-evidence">采用证据原句</button></div>
+<label>产品限定词 <input id="qualifier-product"><button type="button" id="qualifier-product-selection">采用划选产品</button></label>
+<label>地域限定词 <input id="qualifier-region"><button type="button" id="qualifier-region-selection">采用划选地域</button></label>
+<small id="extension-check" role="status">未填写扩展字段。</small><p><small>数值照抄，不换算比例或金额单位；单位须由原句或前序表头明确支持，保存时再次校验。</small></p></fieldset></details>
+<div class="toolbar"><button type="button" id="validate">校验证据</button><button class="primary" type="submit" id="save-fact">保存事实</button><button type="button" id="cancel-edit">清空表单</button></div><div id="form-notice" class="action-notice" role="status" aria-live="polite"></div></form>
+<div class="toolbar quick"><button id="save-and-next">保存并完成本单元 → 下一未审单元</button><button id="empty-and-next">一键零事实 → 下一未审单元</button></div>
+<h2>当前人工事实</h2><ol id="facts"></ol><div class="toolbar"><button id="reviewed" class="primary">本单元已完整审阅</button><button id="empty">已审阅零事实</button><button id="draft">恢复待完成</button></div><div id="review-notice" class="action-notice" role="status" aria-live="polite"></div><small>每次保存保留新的修订和快照。修改或删除事实后需重新确认完整审阅。</small></section></div>
+<script>
+'use strict';
+const token=__GOLD_TOKEN__, $=id=>document.getElementById(id);
+const relations={operates_in_industry:['经营所处行业','industry'],produces:['生产或提供产品/服务','product_or_service'],uses_material:['耗用原材料或核心部件','raw_material'],supplies_to:['向具名客户供货/服务','company'],purchases_from:['向具名供应商采购','company'],operates_in_region:['经营地域','region'],holds_equity_in:['持股、控股或参股公司','company']};
+const entityNames={company:'公司',product_or_service:'产品/服务',raw_material:'原材料',industry:'行业',region:'地域'};
+let unit=null,units=[],selection=null,evidence=null,editing=null,textNode=null,exposureQuote=null,cleanFormState=null,activeFeedback=$('form-notice');
+for(const [key,value] of Object.entries(relations))$('relation').add(new Option(value[0],key));
+for(const [key,value] of Object.entries(entityNames))$('object-type').add(new Option(value,key));
+function message(value,error=false,feedback=activeFeedback){if(error)value=explain(value);for(const id of ['notice','form-notice','review-notice']){$(id).textContent=value||'';$(id).classList.toggle('error',Boolean(value&&error));}if(value&&error)feedback.scrollIntoView({block:'center',behavior:'smooth'});}
+function rememberAnnotator(){try{sessionStorage.setItem('pitkg-gold-annotator',$('annotator').value);}catch(_){/* The field remains usable if browser storage is unavailable. */}}
+try{$('annotator').value=sessionStorage.getItem('pitkg-gold-annotator')||'';}catch(_){}
+$('annotator').addEventListener('input',rememberAnnotator);
+function requireAnnotator(){if(!$('annotator').value.trim()){$('annotator').focus();throw new Error('请先填写“标注人”，再保存事实或确认审阅状态。');}rememberAnnotator();return $('annotator').value;}
+function formState(){return JSON.stringify({values:Array.from($('fact-form').querySelectorAll('input,select,textarea'),element=>[element.id,element.value]),evidence,exposureQuote});}
+function hasUnsavedForm(){return cleanFormState!==null&&formState()!==cleanFormState;}
+function renderProgress(){const marked=units.filter(item=>item.review_status==='reviewed').length,empty=units.filter(item=>item.review_status==='reviewed_empty').length;$('progress').textContent=`已完成审阅：${marked+empty} / ${units.length}（已标事实单元 ${marked}，零事实单元 ${empty}）`;}
+async function api(path,method='GET',body){const response=await fetch(path,{method,headers:{'Content-Type':'application/json','X-Gold-Token':token},body:body===undefined?undefined:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.error||response.statusText);return data;}
+// DOM Range offsets count UTF-16 code units; Python slices count Unicode code points.
+function pythonOffset(text,utf16Offset){if(!Number.isInteger(utf16Offset)||utf16Offset<0||utf16Offset>text.length)throw new Error('划选位置无效');if(utf16Offset>0&&utf16Offset<text.length&&/[\uD800-\uDBFF]/.test(text[utf16Offset-1])&&/[\uDC00-\uDFFF]/.test(text[utf16Offset]))throw new Error('划选不能拆开一个 Unicode 字符');return Array.from(text.slice(0,utf16Offset)).length;}
+function selectedSourceRange(){
+ const selected=window.getSelection();
+ if(!textNode||!selected||!selected.rangeCount||selected.isCollapsed)return null;
+ const range=selected.getRangeAt(0).cloneRange(), bounds=document.createRange();bounds.selectNodeContents(textNode);
+ if(!range.intersectsNode(textNode))return null;
+ if(range.compareBoundaryPoints(Range.START_TO_START,bounds)<0)range.setStart(textNode,0);
+ if(range.compareBoundaryPoints(Range.END_TO_END,bounds)>0)range.setEnd(textNode,textNode.length);
+ if(range.collapsed)return null;
+ const prefix=document.createRange();prefix.setStart(textNode,0);prefix.setEnd(range.startContainer,range.startOffset);
+ const left=prefix.toString().length;prefix.setEnd(range.endContainer,range.endOffset);const right=prefix.toString().length;
+ if(left>=right)return null;
+ return {evidence_quote:textNode.data.slice(left,right),unit_char_start:pythonOffset(textNode.data,left),unit_char_end:pythonOffset(textNode.data,right)};
+}
+function captureSelection(){try{selection=selectedSourceRange();if(!selection&&textNode&&!$('notice').classList.contains('error'))message('划选已清空：请在原文内选择非空文本。');}catch(error){selection=null;message(error.message,true);}}
+document.addEventListener('selectionchange',captureSelection);
+function setEvidence(value){evidence=value?{...value}:null;$('quote').value=evidence?.evidence_quote||'';$('offsets').textContent=evidence?`[${evidence.unit_char_start}, ${evidence.unit_char_end})`:'尚未选择原句';checkExtensions();}
+function entitySelection(value){return value.replace(/[ \t]*[\r\n]+[ \t]*/g,'');}
+
+function useIssuer(){if(!unit)return;$('subject').value=unit.issuer.names[0]||'';$('subject-role').value='issuer';}
+function clearForm(){resetChip();$('v4-details').open=false;editing=null;exposureQuote=null;$('fact-form').reset();$('object-type').value=relations[$('relation').value][1];setEvidence(null);selection=null;$('save-fact').textContent='保存事实';useIssuer();cleanFormState=formState();}
+function renderFacts(){const list=$('facts');list.replaceChildren();unit.annotation.facts.forEach((fact,index)=>{const li=document.createElement('li'),label=document.createElement('div');label.textContent=`${fact.subject_text} → ${relations[fact.relation_type][0]} → ${fact.object_text}（${fact.fact_status}）`;li.append(label);if(unit.sample_id==='extract_v4'){const fields=[];if(fact.exposure_metric)fields.push(`敞口 ${fact.exposure_metric}：${fact.exposure_value} ${fact.exposure_unit}`);if(fact.qualifier_product)fields.push('产品：'+fact.qualifier_product);if(fact.qualifier_region)fields.push('地域：'+fact.qualifier_region);if(fields.length){const details=document.createElement('div');details.textContent=fields.join('；');li.append(details);}}const quote=document.createElement('small');quote.textContent=fact.evidence_quote;li.append(quote);const buttons=document.createElement('div');for(const [name,action] of [['编辑',()=>editFact(index)],['删除',()=>deleteFact(index)]]){const button=document.createElement('button');button.textContent=name;button.onclick=()=>action().catch?.(error=>message(error.message,true,$('review-notice')));buttons.append(button);}li.append(buttons);list.append(li);});$('revision').textContent=`修订 ${unit.annotation.revision} · ${unit.annotation.review_status}`;}
+function editFact(index){resetChip();const fact=unit.annotation.facts[index];$('v4-details').open=Boolean(fact.exposure_metric||fact.qualifier_region||fact.qualifier_product);editing=index;for(const [field,id] of [['subject_text','subject'],['subject_role','subject-role'],['relation_type','relation'],['object_text','object'],['object_type','object-type'],['fact_status','fact-status'],['fact_valid_from','valid-from'],['fact_valid_to','valid-to'],['evidence_quote','quote'],['exposure_metric','exposure-metric'],['exposure_value','exposure-value'],['exposure_unit','exposure-unit'],['exposure_quote','exposure-quote'],['qualifier_product','qualifier-product'],['qualifier_region','qualifier-region']])$(id).value=fact[field]??'';exposureQuote=fact.exposure_quote??null;setEvidence({evidence_quote:fact.evidence_quote,unit_char_start:fact.unit_char_start,unit_char_end:fact.unit_char_end});$('save-fact').textContent='保存事实修订';cleanFormState=formState();return Promise.resolve();}
+function factPayload(){const result={subject_text:$('subject').value,subject_type:'company',subject_role:$('subject-role').value,relation_type:$('relation').value,object_text:$('object').value,object_type:$('object-type').value,fact_status:$('fact-status').value,fact_valid_from:$('valid-from').value||null,fact_valid_to:$('valid-to').value||null,evidence_quote:evidence?.evidence_quote??'',unit_char_start:evidence?.unit_char_start??null,unit_char_end:evidence?.unit_char_end??null};if(unit?.sample_id==='extract_v4'){const value=$('exposure-value').value; if(value!==''&&!Number.isFinite(Number(value)))throw new Error('敞口数值必须为有限数字');Object.assign(result,{exposure_metric:$('exposure-metric').value||null,exposure_value:value===''?null:Number(value),exposure_unit:$('exposure-unit').value||null,exposure_quote:exposureQuote||null,qualifier_product:$('qualifier-product').value||null,qualifier_region:$('qualifier-region').value||null});}return result;}
+function configureVersion(){const v4=unit?.sample_id==='extract_v4';$('v4-fields').hidden=!v4;$('v4-details').hidden=!v4;for(const option of $('relation').options)if(option.value==='holds_equity_in'){option.disabled=!v4;option.hidden=!v4;}}
+function checkExtensions(){
+ const quote=evidence?.evidence_quote||'',issues=[];const filled=[$('exposure-metric').value,$('exposure-value').value,$('exposure-unit').value,exposureQuote||''].filter(value=>value!=='').length;
+ if(filled&&filled!==4)issues.push('敞口四项须一起填写或全部留空');
+ if(exposureQuote&&!quote.includes(exposureQuote))issues.push('敞口原文须逐字连续包含在证据原句内');
+ const compact=value=>value.replace(/\s+/g,'');
+ for(const id of ['qualifier-product','qualifier-region'])if($(id).value&&!compact(quote).includes(compact($(id).value)))issues.push((id==='qualifier-product'?'产品':'地域')+'限定词须在证据原句中逐字出现');
+ $('extension-check').textContent=issues.length?issues.join('；'):(filled?'逐字初检通过；保存时校验数值、单位及关系依据。':'扩展字段可留空；保存时校验所有非空字段。');
+}
+$('exposure-quote').oninput=()=>{exposureQuote=$('exposure-quote').value||null;checkExtensions();};
+for(const id of ['exposure-metric','exposure-value','exposure-unit','qualifier-product','qualifier-region'])$(id).addEventListener('input',checkExtensions);
+function adoptExposure(text){exposureQuote=text||null;$('exposure-quote').value=text||'';checkExtensions();}
+$('exposure-selection').onclick=()=>selection?adoptExposure(selection.evidence_quote):message('请先在原文中划选敞口。');
+$('exposure-evidence').onclick=()=>adoptExposure(evidence?.evidence_quote);
+for(const id of ['qualifier-product','qualifier-region'])$(id+'-selection').onclick=()=>{if(selection){$(id).value=entitySelection(selection.evidence_quote);checkExtensions();}};
+function base(){return {unit_id:unit.unit.unit_id,base_revision:unit.annotation.revision,annotator:requireAnnotator()};}
+async function refresh(){unit=await api('/api/unit?unit_id='+encodeURIComponent($('units').value));unit.unit.assigned_topic??=units.find(row=>row.unit_id===unit.unit.unit_id)?.assigned_topic;$('metadata').textContent=`${unit.issuer.names[0]||unit.issuer.company_key} · ${unit.issuer.report_year} 年报`;$('timing').textContent=`披露可用时间：${unit.issuer.disclosed_at}；原文第 ${unit.unit.page_start}–${unit.unit.page_end} 页`;$('path').textContent=unit.unit.section_path;textNode=document.createTextNode(unit.unit.text);$('source').replaceChildren(textNode);selection=null;configureVersion();renderFacts();scanCandidates();clearForm();}
+async function afterSave(result){message('已保存修订 '+result.revision+'，历史和快照已保留。');await refresh();await loadList(false);}
+async function deleteFact(index){await afterSave(await api('/api/fact','DELETE',{...base(),index}));}
+async function mark(status){const payload=base();if(hasUnsavedForm())throw new Error('表单中还有未保存内容，请先点击“保存事实”或清空表单，再确认审阅状态。');await afterSave(await api('/api/annotation','PUT',{...payload,review_status:status,facts:unit.annotation.facts}));}
+async function loadList(first=true){const selected=$('units').value;units=(await api('/api/units')).units;$('units').replaceChildren();for(const item of units)$('units').add(new Option(`${item.sample_order}. ${item.issuer_name||item.code} ${item.report_year} · ${item.assigned_topic} · ${item.review_status}`,item.unit_id));if(selected)$('units').value=selected;renderProgress();if(first&&units.length)await refresh();}
+function guarded(action){return async event=>{event?.preventDefault();activeFeedback=event?.target?.closest('#fact-form')?$('form-notice'):$('review-notice');try{await action(event);}catch(error){message(error.message,true);}};}
+async function navigateUnit(target){const current=unit?.unit.unit_id;if(target===current)return;if(hasUnsavedForm()&&!window.confirm('当前表单有尚未保存的内容。切换单元会丢失这些内容，是否继续？')){$('units').value=current;return;}$('units').value=target;try{await refresh();}catch(error){$('units').value=current;throw error;}}
+$('units').onchange=guarded(() =>navigateUnit($('units').value));$('previous').onclick=guarded(()=>navigateUnit(units[Math.max(0,$('units').selectedIndex-1)]?.unit_id));$('next').onclick=guarded(()=>navigateUnit(units[Math.min(units.length-1,$('units').selectedIndex+1)]?.unit_id));
+$('quote-selection').onclick=()=>{if(!selection)return message('请先在原文中划选证据。');setEvidence(selection);};
+$('subject-selection').onclick=()=>{if(selection){$('subject').value=entitySelection(selection.evidence_quote);$('subject-role').value='named_subsidiary_or_affiliate';}};$('counterparty-selection').onclick=()=>{if(selection){$('subject').value=entitySelection(selection.evidence_quote);$('subject-role').value='named_counterparty';}};$('object-selection').onclick=()=>{if(selection)$('object').value=entitySelection(selection.evidence_quote);};$('issuer').onclick=useIssuer;$('cancel-edit').onclick=clearForm;$('relation').onchange=()=>{$('object-type').value=relations[$('relation').value][1];};
+$('validate').onclick=guarded(async()=>{const result=await api('/api/validate','POST',{unit_id:unit.unit.unit_id,fact:factPayload()});message(result.validation_status==='valid'?'逐字证据与字段校验通过。':JSON.stringify(result.reasons),result.validation_status!=='valid');});
+$('save-fact').addEventListener('click',event=>{activeFeedback=$('form-notice');try{requireAnnotator();}catch(error){event.preventDefault();message(error.message,true);}});
+async function saveFact(){await afterSave(await api('/api/fact',editing===null?'POST':'PUT',{...base(),fact:factPayload(),...(editing===null?{}:{index:editing})}));}
+$('fact-form').onsubmit=guarded(saveFact);$('reviewed').onclick=guarded(()=>mark('reviewed'));$('empty').onclick=guarded(()=>mark('reviewed_empty'));$('draft').onclick=guarded(()=>mark('draft'));
+$('shutdown').onclick=guarded(async()=>{await api('/api/shutdown','POST',{});message('标注服务已正常结束；仅已保存修订会保留。');document.querySelectorAll('button,input,select,textarea').forEach(element=>element.disabled=true);});
+$('export').onclick=guarded(async()=>{const result=await api('/api/export');const link=document.createElement('a'),url=URL.createObjectURL(new Blob([result.jsonl],{type:'application/x-ndjson;charset=utf-8'}));link.href=url;link.download='gold-revisions.jsonl';link.click();URL.revokeObjectURL(url);});$('import').onchange=guarded(async()=>{const file=$('import').files[0];if(!file)return;const result=await api('/api/import','POST',{jsonl:await file.text(),annotator:$('annotator').value});message(`导入 ${result.imported} 条新修订，已有 ${result.existing} 条。`);await loadList();});
+const errorHints={
+ accounting_cost_item_not_material:'不能把会计成本项（人工成本、折旧、制造费用等）标为原材料。',
+ quote_not_found:'请重新划选连续的原文，核对原句和起止位置。',
+ counterparty_not_named:'客户或供应商需有原文明确给出的名称。',
+ summary_or_anonymous_entity:'请选取具名实体，排除合计行、排名和匿名代称。',
+ third_party_statement_not_issuer:'这句话描述第三方，请核对主语及其与发行人的关系。',
+ exposure_quote_not_in_evidence:'请把敞口原文完整包含在证据原句中。',
+ exposure_unit_unsupported:'请核对数值单位及表头，照抄原文单位。',
+ qualifier_product_not_in_evidence:'产品限定词须在证据原句中出现。',
+ qualifier_region_not_in_evidence:'地域限定词须在证据原句中出现。',
+ equity_status_inactive:'已注销、已转让或尚在计划中的股权不能标记为现行有效。'
+};
+function explain(value){
+ const hints=Object.entries(errorHints).filter(([key])=>value.includes(key)).map(([,text])=>text);
+ return hints.length?'保存未通过：'+hints.join(' ')+' — '+value:value;
+}
+let chips=[],currentChip=null,showHighlights=true;
+const chipLabels={company:'企业',region:'地域',product:'产品',material:'材料',industry:'行业'};
+function scanCandidates(){
+ const text=textNode.data,topic=unit.unit.assigned_topic,issuer=new Set(unit.issuer.names.map(s=>s.replace(/\s/g,'')));
+ const byName=new Map();
+ function add(kind,left,right){
+  const raw=text.slice(left,right),trimmed=raw.trim();
+  left+=raw.length-raw.trimStart().length;right=left+trimmed.length;
+  const name=entitySelection(trimmed);
+  if(!name||name.length>70||!/[A-Za-z\u3400-\u9fff]/.test(name)||issuer.has(name.replace(/\s/g,'')))return;
+  if(/^(?:公司名称|客户名称|供应商名称|名称|地区|区域|产品|材料|小计|合计|总计|其他|本公司|公司|单位|不适用|客户[一二三四五\d]|供应商[一二三四五\d])$/.test(name))return;
+  const key=kind+':'+name;
+  if(!byName.has(key))byName.set(key,{name,kind,ranges:[]});
+  const ranges=byName.get(key).ranges;
+  if(!ranges.some(r=>r.left===left&&r.right===right))ranges.push({left,right});
+ }
+ // Fold line breaks only in the search view. All selections refer to original UTF-16 offsets.
+ let folded='',index=[];
+ for(let i=0;i<text.length;i++){if(!/[\r\n]/.test(text[i])){folded+=text[i];index.push(i);}}
+ for(const m of folded.matchAll(/股份有限公司|股份公司|有限责任公司|有限公司|集团公司|有限合伙[）)]?/g)){
+  const end=m.index+m[0].length;
+  let start=m.index;
+  while(start>0&&m.index-start<48&&/[\u3400-\u9fffA-Za-z0-9()（）·&-]/.test(folded[start-1]))start--;
+  const prefix=folded.slice(start,m.index);
+  const lead=prefix.match(/^.*(?:子公司|参股公司|控股公司|发行人|公司持有|公司向|公司与|公司从|本公司|公司为|客户为|供应商为|供应商|客户|投资于|持有|收购|参股|控股|设立|投资|采购自|包括|公司名称|向|与)/);
+  if(lead&&lead[0].length<prefix.length)start+=lead[0].length;
+  else {
+   const prev=prefix.match(/^.*(?:股份有限公司|有限公司|有限责任公司|集团公司)/);
+   if(prev)start+=prev[0].length;
+  }
+  if(start<m.index)add('company',index[start],index[end-1]+1);
+ }
+ for(const m of text.matchAll(/(?:内蒙古|广西壮族|宁夏回族|新疆维吾尔|西藏)自治区|(?:香港|澳门)特别行政区|(?:北京|上海|天津|重庆)市?|(?:黑龙江|吉林|辽宁|河北|河南|山东|山西|陕西|甘肃|青海|江苏|浙江|安徽|福建|江西|湖北|湖南|广东|海南|四川|贵州|云南|台湾)省?|香港|澳门|新疆|内蒙古|广西|宁夏|西藏|(?:华东|华南|华北|华中|东北|西南|西北|东南|华西)(?:地区|区域)?|境内|境外|海外|国内|国外/g))add('region',m.index,m.index+m[0].length);
+ function terms(kind,value,at){
+  for(const term of value.matchAll(/[^、，,；;\/\t|｜]+/g)){
+   const phrase=term[0].trim().replace(/^(?:及|和|以及|主要为|主要是|包括|生产|销售|研发)+/,'').replace(/(?:等产品|等材料|等|的研发|的生产|的销售)$/,'').trim();
+   if(!phrase||phrase.length>28||/公司$|^主要|^(?:销售|生产|研发|提供|采购|金额|占比|收入)$/.test(phrase))continue;
+   const start=at+term.index+term[0].indexOf(phrase);
+   add(kind,start,start+phrase.length);
+  }
+ }
+ for(const m of text.matchAll(/(主要原材料|主要原料|原材料|主要产品(?:及服务)?|主营业务|所属行业|所处行业|从事)\s*(?:主要)?(?:包括|为|是|有|：|:|如下)*\s*([^。！？\r\n]{1,200})/g)){
+  const kind=m[1].includes('原')?'material':m[1].includes('行业')?'industry':'product';
+  let value=m[2].split(/(?=[，；,;](?:本公司|公司|主营|从事|主要|所属|所处|原材料))/)[0];
+  if(m[1]==='从事')value=value.split(/的?(?:研发|生产|销售)/)[0];
+  terms(kind,value,m.index+m[0].length-m[2].length);
+ }
+ for(const line of text.matchAll(/[^\r\n]+/g)){
+  const row=line[0].replace(/^\s*[|｜]?\s*(?:\d+[.、]?[ \t|｜]+)?/,'');
+  const start=line.index+line[0].length-row.length;
+  const first=row.split(/[|｜\t]|\s{2,}|\s+(?=\d)/)[0].trim();
+  if(!first||first.length>36||first===row||/[。！？：:]/.test(first))continue;
+  if(topic==='operating_regions')add('region',start,start+first.length);
+  if(['major_subsidiaries','major_customers_and_suppliers'].includes(topic)&&!/(?:序号|排名|金额|持股|比例|股东|第一名|前五|占比)/.test(first))add('company',start,start+first.length);
+  if(topic==='main_business_and_products'||topic==='industry')terms(topic==='industry'?'industry':'product',first,start);
+ }
+ chips=Array.from(byName.values());
+ const bar=$('candidates');bar.replaceChildren();
+ for(const [kind,label] of Object.entries(chipLabels)){
+  const group=document.createElement('div');
+  for(const chip of chips.filter(c=>c.kind===kind)){
+   const b=chip.button=document.createElement('button');
+   b.type='button';b.dataset.kind=kind;b.textContent=chip.name;b.onclick=()=>adoptChip(chip);
+   group.append(b);
+  }
+  if(group.children.length){const title=document.createElement('small');title.textContent=label;group.prepend(title);bar.append(group);}
+ }
+ if(!chips.length)bar.textContent='未找到候选，可直接划选原文。';
+}
+function sourceRange({left,right}){
+ const r=document.createRange();r.setStart(textNode,left);r.setEnd(textNode,right);return r;
+}
+function paint(){
+ if(!(window.CSS&&CSS.highlights&&typeof Highlight!=='undefined'))return;
+ const layer={company:new Highlight(),region:new Highlight(),term:new Highlight(),saved:new Highlight(),current:new Highlight()};
+ for(const name in layer)CSS.highlights.delete(name);
+ if(!showHighlights||!textNode)return;
+ for(const c of chips)for(const pos of c.ranges)(layer[c.kind]||layer.term).add(sourceRange(pos));
+ const points=Array.from(textNode.data);
+ for(const f of unit?.annotation?.facts||[]){
+  const left=points.slice(0,f.unit_char_start).join('').length,right=left+f.evidence_quote.length;
+  if(textNode.data.slice(left,right)===f.evidence_quote)layer.saved.add(sourceRange({left,right}));
+ }
+ if(currentChip)layer.current.add(sourceRange(currentChip));
+ for(const name in layer)CSS.highlights.set(name,layer[name]);
+}
+function resetChip(){
+ currentChip=null;$('use-as-subject').hidden=true;
+ for(const c of chips)c.button.setAttribute('aria-pressed','false');
+ paint();
+}
+function adoptChip(c){
+ const t=textNode.data;
+ let pos=c.ranges.find(p=>evidence&&pythonOffset(t,p.left)>=evidence.unit_char_start&&pythonOffset(t,p.right)<=evidence.unit_char_end);
+ if(!pos&&evidence){
+  const at=evidence.evidence_quote.indexOf(c.name);
+  if(at>=0){
+   const left=Array.from(t).slice(0,evidence.unit_char_start).join('').length+at;
+   pos={left,right:left+c.name.length};
+  }
+ }
+ let {left,right}=pos||c.ranges[0];
+ currentChip={left,right,name:c.name};
+ if(!pos){
+  while(left>0&&!/[。！？\r\n]/.test(t[left-1]))left--;
+  while(right<t.length&&!/[。！？\r\n]/.test(t[right]))right++;
+  if(/[。！？]/.test(t.charAt(right)))right++;
+  setEvidence({unit_char_start:pythonOffset(t,left),unit_char_end:pythonOffset(t,right),evidence_quote:t.slice(left,right)});
+ }
+ const company=c.kind==='company',supplier=/供应商|采购|供货商/.test(evidence.evidence_quote);
+ const equity=unit.sample_id==='extract_v4'&&(unit.unit.assigned_topic==='major_subsidiaries'||/股权|持有|持股|子公司|控股|参股/.test(evidence.evidence_quote));
+ const role=equity?'holds_equity_in':supplier?'purchases_from':'supplies_to';
+ $('relation').value=company?role:({product:'produces',material:'uses_material',industry:'operates_in_industry',region:'operates_in_region'})[c.kind];
+ $('object-type').value=relations[$('relation').value][1];$('object').value=c.name;
+ $('use-as-subject').hidden=!company;
+ $('use-as-subject').textContent=equity?'设为子公司主语':'设为对手方主语';
+ currentChip.equity=equity;
+ for(const item of chips)item.button.setAttribute('aria-pressed',String(item===c));
+ paint();
+ const box=$('source'),target=sourceRange(currentChip).getBoundingClientRect();
+ box.scrollTop+=target.top-box.getBoundingClientRect().top-box.clientHeight/3;
+ message('');
+}
+$('use-as-subject').onclick=()=>{
+ if(!currentChip)return;
+ $('subject').value=currentChip.name;
+ $('subject-role').value=currentChip.equity?'named_subsidiary_or_affiliate':'named_counterparty';
+ if($('object').value===currentChip.name)$('object').value='';
+ $('object').focus();
+};
+$('toggle-highlights').onclick=()=>{
+ showHighlights=!showHighlights;
+ $('toggle-highlights').textContent=showHighlights?'隐藏高亮':'开启高亮';
+ $('toggle-highlights').setAttribute('aria-pressed',String(showHighlights));paint();
+};
+let advancing=false;
+async function completeNext(empty){
+ if(advancing||!unit)return;
+ requireAnnotator();
+ const dirty=hasUnsavedForm();
+ if(empty&&(dirty||unit.annotation.facts.length))throw new Error('零事实审阅要求表单无未保存内容且本单元没有事实。');
+ if(!empty&&!dirty&&!unit.annotation.facts.length)throw new Error('请先填写事实，或改点“一键零事实”。');
+ advancing=true;
+ const current=unit.unit.unit_id;
+ const area=document.querySelector('.layout');
+ area.inert=true;$('units').disabled=$('previous').disabled=$('next').disabled=true;
+ try{
+  if(dirty)await saveFact();
+  if(unit.unit.unit_id!==current)throw new Error('单元已切换，请重新核对。');
+  await mark(empty?'reviewed_empty':'reviewed');
+  const i=units.findIndex(item=>item.unit_id===current);
+  const next=units.slice(i+1).concat(units.slice(0,i)).find(item=>['draft','unreviewed'].includes(item.review_status));
+  if(next)await navigateUnit(next.unit_id);else message('已完成全部单元审阅。');
+ }finally{
+  advancing=false;area.inert=false;$('units').disabled=$('previous').disabled=$('next').disabled=false;
+ }
+}
+$('save-and-next').onclick=guarded(()=>completeNext(false));
+$('empty-and-next').onclick=guarded(()=>completeNext(true));
+loadList().catch(error=>message(error.message));
+</script></html>

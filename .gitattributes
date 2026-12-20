@@ -1,0 +1,11 @@
+* text=auto eol=lf
+configs/*.toml text eol=lf
+schema/*.sql text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.csv -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.html -text
+*.pdf binary
+*.zip binary
+*.png binary

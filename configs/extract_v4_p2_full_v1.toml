@@ -1,0 +1,54 @@
+version = "extract_v4_p2_full_v1"
+extract_version = "extract_v4_p2_r2"
+extract_config_sha256 = "32e4927394c042382cfec6823abed66d88ca098353ae97a1b229c398a4c7cec1"
+extraction_run_id = "S10_extract_v4_p2_r2_full_v1:qwen3.8-flash"
+parse_build_key = "S04_parse_v4"
+model = "qwen3.8-flash"
+parameters = { temperature = 0, max_completion_tokens = 8192, enable_thinking = false }
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+credential_environment_variable = "DASHSCOPE_API_KEY"
+completion_window = "24h"
+max_requests_per_shard = 15000
+max_shard_bytes = 200000000
+max_request_bytes = 1000000
+max_context_tokens = 256000
+max_active_batches = 4
+poll_interval_seconds = 30
+budget_limit_cny_total = 1000
+max_shard_non_success_rate = 0.05
+max_unknown_cost_rate = 0.01
+max_retries = 0
+timeout_seconds = 180
+output_token_reserve = 8202
+cache_prefix = "cache/llm/batch/S10_extract_v4_p2_r2_full_v1"
+output_root = "derived/extract_full/v4_p2_r2_full_v1"
+dev_extraction_run_id = "S09_extract_v4_p2_dev_v2:qwen3.8-flash"
+reserve_note = "在途输入按UTF-8字节加128聊天开销保守上界；输出按8192+10 token保留上界，推理属于输出子集不重复收费。"
+
+[pricing]
+input_cny_per_million = "0.4"
+output_cny_per_million = "1.35"
+price_version = "dashscope_beijing_batch_20261208"
+viewed_date = "2026-12-08"
+sources = ["https://help.aliyun.com/zh/model-studio/qwen3-8-flash", "https://help.aliyun.com/zh/model-studio/batch-interfaces-compatible-with-openai"]
+note = "北京标准非缓存实时牌价0.8/2.7的50%；不扣免费额度和活动折扣，实际扣费须与控制台账单核对。"
+
+[expected]
+pit_versions = 10511
+core_units = 371692
+unique_requests = 317790
+dev_reused_requests = 814
+new_requests = 316976
+scout_requests = 200
+remaining_requests = 316776
+
+[estimate]
+scout_input_tokens = 596850
+scout_output_tokens = 129158
+scout_cost_cny = "0.41"
+remaining_input_tokens = 945338194
+remaining_output_tokens = 204571139
+remaining_cost_cny = "654.31"
+total_input_tokens = 945935044
+total_output_tokens = 204700297
+total_cost_cny = "654.72"

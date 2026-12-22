@@ -146,7 +146,7 @@ def test_cutoff_and_graph_propagation():
 
 
 def test_single_turn_and_agent_request_contents():
-    """Check all request bytes indirectly using the pre-refactor synthetic request digests."""
+    """Check all request bytes indirectly using the reference synthetic request digests."""
     question = dict(
         question_id="Q0002",
         set="main",

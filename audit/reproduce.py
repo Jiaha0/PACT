@@ -2,6 +2,7 @@
 
 import csv
 import math
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -30,12 +31,26 @@ def holm(p_values):
     return adjusted
 
 
-def bootstrap(sums, counts, block=10):
+@lru_cache(maxsize=3)
+def day_indices(block):
+    """Use the same sampled dates for every arm, cutoff, reader and subgroup."""
+    if not isinstance(block, int) or not 1 <= block < DAYS:
+        raise ValueError("Invalid block length")
+    # Draw starts with the original int64 generator before compacting the indices.
+    rng = np.random.default_rng(SEED)
+    starts = rng.integers(0, DAYS - block + 1, size=(DRAWS, math.ceil(DAYS / block)))
+    indices = (starts[:, :, None] + np.arange(block)).reshape(DRAWS, -1)[:, :DAYS]
+    result = indices.astype(np.int16)
+    result.setflags(write=False)
+    return result
+
+
+def resampled_means(sums, counts, block=10):
     """Recompute event-weighted means in paired non-circular day blocks.
 
     Rows represent consecutive trading days including zero-event days.
     Columns are paired contrasts, all with the same daily denominators.
-    Returns vectors of estimates, percentile bounds and centered two-sided p.
+    Return the observed means and a matrix of paired bootstrap means.
     """
     x = np.asarray(sums, dtype=float)
     n = np.asarray(counts, dtype=float)
@@ -45,19 +60,18 @@ def bootstrap(sums, counts, block=10):
         raise ValueError("Non-finite input")
     if np.any(n < 0) or np.any(n != np.floor(n)) or not n.sum() or np.any(x[n == 0] != 0):
         raise ValueError("Invalid event counts or empty-day contributions")
-    if not 1 <= block < DAYS:
-        raise ValueError("Invalid block length")
     point = x.sum(axis=0) / n.sum()
-    rng = np.random.default_rng(SEED)
-    draws = np.empty((DRAWS, x.shape[1]))
-    offsets = np.arange(block)
-    for j in range(DRAWS):
-        starts = rng.integers(0, DAYS - block + 1, size=math.ceil(DAYS / block))
-        indices = (starts[:, None] + offsets).ravel()[:DAYS]
-        denominator = n[indices].sum()
-        if denominator == 0:
-            raise ValueError("Empty draw. This draw must not be silently replaced.")
-        draws[j] = x[indices].sum(axis=0) / denominator
+    indices = day_indices(block)
+    denominator = n[indices].sum(axis=1)
+    if np.any(denominator == 0):
+        raise ValueError("Empty draw. This draw must not be silently replaced.")
+    draws = np.column_stack([column[indices].sum(axis=1) / denominator for column in x.T])
+    return point, draws
+
+
+def bootstrap(sums, counts, block=10):
+    """Return estimates, percentile bounds and centered two-sided p-values."""
+    point, draws = resampled_means(sums, counts, block)
     low, high = np.quantile(draws, [0.025, 0.975], axis=0)
     p = (1 + (np.abs(draws - point) >= np.abs(point)).sum(axis=0)) / (DRAWS + 1)
     return point, low, high, p

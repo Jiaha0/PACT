@@ -21,6 +21,18 @@ from pact.retrieval.vectors import DenseIndex
 from pact.serialization import canonical_json, sha256_text
 from pact.storage import data_root, load_retrieval_config
 
+BASE_CONDITIONS = ('B_agent', 'F_agent', 'C_agent')
+
+# Maximum records per call, followed by the defaults for the three tools.
+LIMITS = {'B_agent': (15, 8, 4, 6), 'F_agent': (20, 12, 10, 10), 'C_agent': (20, 12, 10, 12)}
+LIMITS['B_agent_sym'] = LIMITS['C_agent']
+
+
+def source_arm(condition):
+    """Equal quotas change the record counts only. Both text systems read passages."""
+    return 'B_agent' if condition == 'B_agent_sym' else condition
+
+
 SIGNATURES = {
     'B_agent': [
         'search_text_chunks(query="", use_news_hybrid=False, topic=None, top_k=8)',
@@ -61,10 +73,12 @@ PARAMETER_HELP = {
 }
 
 
+SIGNATURES['B_agent_sym'] = [
+    re.sub(r'top_k=\d+', f'top_k={limit}', signature)
+    for signature, limit in zip(SIGNATURES['B_agent'], LIMITS['B_agent_sym'][1:], strict=True)
+]
+PARAMETER_HELP['B_agent_sym'] = PARAMETER_HELP['B_agent']
 _TOOLS = {key: tuple(s.split('(')[0] for s in values) for key, values in SIGNATURES.items()}
-
-
-_LIMITS = {'B_agent': (15, 8, 4, 6), 'F_agent': (20, 12, 10, 10), 'C_agent': (20, 12, 10, 12)}
 
 
 class BadCall(ValueError):
@@ -72,6 +86,8 @@ class BadCall(ValueError):
 
 
 def _parse(condition, call):
+    limits = LIMITS[condition]
+    condition = source_arm(condition)
     if (
         not isinstance(call, dict)
         or set(call) != {'tool', 'args'}
@@ -102,7 +118,6 @@ def _parse(condition, call):
         allowed.add('direction')
     if args.keys() - allowed:
         raise BadCall('未知参数')
-    limits = _LIMITS[condition]
     for field, default, maximum in [('top_k', limits[op + 1], limits[0]), ('max_hops', 2, 2)]:
         if field in allowed:
             value = args.get(field, default)
@@ -607,8 +622,9 @@ class AgentTools:
             or type(remaining) is not int
             or not 0 <= remaining <= 12000
         ):
-            raise ValueError('Invalid S18 tool protocol or budget')
-        self._isolate(condition)
+            raise ValueError('Invalid tool protocol or budget')
+        source = source_arm(condition)
+        self._isolate(source)
         scope = self._scope(question)
         news = question_query(question)
         ids, companies, lines = [], set(), []
@@ -633,7 +649,7 @@ class AgentTools:
                 records = (
                     self._graph(op, args, scope, news, known)
                     if condition == 'C_agent'
-                    else self._flat(condition, op, args, scope, news, seen, known)
+                    else self._flat(source, op, args, scope, news, seen, known)
                 )
                 emitted = False
                 for item, codes in records:

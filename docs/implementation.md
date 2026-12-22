@@ -32,16 +32,28 @@ After the initial installation, the same commands can use `uv run --offline --fr
 
 1. [The experiment plan](../src/pact/experiments/plan.py) expands the conditions and seeds. A receives only news. B retrieves passages, F retrieves linearized facts and C retrieves graph evidence. D and E receive background evidence selected without the focal news.
 2. [TextAndFactRetrieval](../src/pact/retrieval/text.py) exposes `query_b` and `query_f`. Both use the same ranker with different index tables. [HybridRetrieval](../src/pact/retrieval/graph.py) adds graph queries. By default, `query_c` reads the primary view (C5) from the prediction settings. Pass `view="C2"` for the unweighted PageRank ablation. The [context renderer](../src/pact/retrieval/context.py) enforces the character budget.
-3. [The agent protocol](../src/pact/agents/protocol.py) constructs the messages for the three tool-using conditions. [Agent tools](../src/pact/agents/tools.py) implement search, company lookup and expansion.
-4. [The scoring module](../src/pact/benchmark/scoring.py) keeps each prediction in its original position. A valid position contributes its predicted sign times the standardized abnormal return clipped to [−3, 3] and divided by three. A valid position without an observed outcome contributes zero. An invalid position contributes −1.
+3. [Issuer cards](../src/pact/retrieval/cards.py) retrieve up to 300 hits per index. A firm's top three source scores get weights 1, 0.45 and 0.20. Each list has at most 50 issuers. Passage excerpts are literal spans of at most 200 characters. Fact-Card retains quoted evidence. KG-NoScore removes the displayed score from the packed graph cards and checks the original order and supporting edges.
+4. [The agent protocol](../src/pact/agents/protocol.py) constructs messages for the text, fact and graph tools. [Agent tools](../src/pact/agents/tools.py) also implement Text-Agent-Sym. It keeps the text search and record schema while matching the graph defaults of 12, 10 and 12 records and the maximum of 20 per call. The base experiment plan keeps its three original conditions.
+5. [Reader parsing](../src/pact/experiments/inputs.py) uses strict JSON for Qwen. DeepSeek accepts a single enclosing Markdown JSON fence. Both parsers preserve invalid entries in their original positions.
+6. [The scoring module](../src/pact/benchmark/scoring.py) keeps each prediction in its original position. A valid position contributes its predicted sign times the standardized abnormal return clipped to [−3, 3] and divided by three. A valid position without an observed outcome contributes zero. An invalid position contributes −1.
 
 ## Independent numerical checks
 
 - [check_pairs.py](../audit/check_pairs.py) checks dates, sample membership and each of the 11,880 single-turn and 3,960 agentic contrasts in the 60-minute comparison. The tolerance is 1e−12.
 - [audit.py](../audit/audit.py) starts from event means and computes category tests and the rank-segment decomposition. [reproduce.py](../audit/reproduce.py) starts from daily sums and uses the supplied category p-values for Holm correction.
-- [verify-release-stats](../src/pact/evaluation/archive.py) reads the two contrast exports directly. It preserves the original JSON output for six single-turn comparisons at rank 10 and three agentic comparisons at each cutoff. It checks for missing groups, duplicate events and inconsistent dates before resampling.
+- [verify-release-stats](../src/pact/evaluation/archive.py) reads the two contrast exports directly. It independently estimates six single-turn comparisons at rank 10 and three agentic comparisons at each cutoff. It checks for missing groups, duplicate events and inconsistent dates before resampling.
 - [check_pipeline.py](../audit/check_pipeline.py) compares the two sources of estimates, confidence limits, raw p-values and three Holm corrections. The pipeline prints six decimals. A disagreement at that precision or a missing contrast stops the run.
 - [test_archived_results.py](../tests/test_archived_results.py) compares both implementations against the original full-precision bootstrap estimates. [test_methods.py](../tests/test_methods.py) checks retrieval behavior and the contents of 27 single-turn and three agentic requests using synthetic fixtures.
+
+## Card, reader and quota comparisons
+
+[Study](../audit/study.py) joins the base panel to 25,080 additional rows by event, system, reader and cutoff. Each cutoff includes 13 Qwen controls and ablations, two Qwen matched-seed references and four DeepSeek arms. B_c is shared between the two Qwen references. C and B use their three-seed means unless the comparison explicitly calls for seed 202601.
+
+[The table calculations](../audit/tables.py) form a difference inside each event. The bootstrap resamples trading days, aggregating all events on a selected day and dividing by the sampled event count. A corporate interaction subtracts the corresponding mean on other news within each draw. [The recovery ratio](../audit/study.py) divides the mean B_c − B by the mean C − B separately for each draw. Intervals are percentile intervals. Centered two-sided p-values can differ from decisions based on the interval alone.
+
+[Human agreement](../audit/agreement.py) uses nominal confusion matrices. Rows index the first reviewer and columns the second. Strict triple agreement uses twice the matched count divided by the sum of the two annotation counts. [Subset analysis](../audit/sensitivity.py) retains 619 events with no rejections and 654 with fewer than two. All comparisons keep both readers on the same retained events.
+
+[The controls exporter](../audit/export_controls.py) is optional. With access to the original scored exports, it verifies source digests and the baseline event components before projecting the control panel, filtered score differences, rejection counts, evidence means and anonymous agreement matrices. The repository already includes these five files. The paid request runner covers the base study. The additional reader and control results are reproduced from scores.
 
 ## Files and external inputs
 

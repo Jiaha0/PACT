@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 ARMS = ("A", "B", "C", "D", "E", "F", "B_agent", "C_agent", "F_agent")
 
 
-def load_events():
+def read_baseline():
     events, records = {}, {}
     for row in read_csv(HERE / "event_means.csv"):
         q, d, g, arm, k = row["event"], int(row["day"]), row["group"], row["arm"], int(row["k"])
@@ -38,7 +38,7 @@ def load_events():
     days = np.array([v[0] - 1 for v in events.values()])
     groups = np.array([v[1] for v in events.values()])
     x = {(arm, k): np.array([records[q, arm, k] for q in events]) for arm in ARMS for k in (10, 30)}
-    return days, groups, x
+    return tuple(events), days, groups, x
 
 
 def aggregate(days, values):
@@ -82,7 +82,7 @@ def paired_effects(days, x, k, *, agent=False):
 
 
 def block_sensitivity(days, x):
-    """Table A6, panel A. Apply Holm within H2 separately for each block length."""
+    """Vary block length and adjust the three news contrasts separately at each length."""
     c, b, f, d, e = (x[a, 30][:, 0] for a in "CBFDE")
     single10 = x["C", 10][:, 0] - x["B", 10][:, 0]
     single30 = c - b
@@ -109,7 +109,7 @@ def block_sensitivity(days, x):
 
 
 def derive():
-    days, groups, x = load_events()
+    _, days, groups, x = read_baseline()
     score = lambda arm, k: x[arm, k][:, 0]
 
     def parts(k):
@@ -129,7 +129,7 @@ def derive():
                 f"@{k}: " + ", ".join(f"{v:.4f}" for v in x[arm, k].mean(0)) for k in (10, 30)
             ),
         )
-    print("\nTable 3: contrasts, with Holm adjustment within H2")
+    print("\nTable 3: contrasts with Holm adjustment for the three news tests")
     for k in (10, 30):
         for name, result in paired_effects(days, x, k).items():
             point = result["point"]
@@ -149,7 +149,7 @@ def derive():
             )
             print(f"{g:11s} @{k} {point[i]:+.6f} [{lo[i]:+.6f}, {hi[i]:+.6f}] p={p[i]:.6f}")
     print(
-        "\nTable A6: sensitivity by block length (H1 @10, H1 @30, H3 @30, H2 @30,"
+        "\nBlock lengths (C-B @10, C-B @30, C-F @30, news difference @30,"
         " single change, agent @10, agent @30, agent change)"
     )
     for length, p in block_sensitivity(days, x):

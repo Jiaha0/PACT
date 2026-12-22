@@ -24,7 +24,7 @@ def run_script(name, *args):
 def test_exhibit_numbers():
     for script, numbers in (
         ("generate_tables.py", "1 2 3 4 5 A1 A2 A3 A4 A5 A6"),
-        ("generate_figures.py", "1 2 A1 A2 A3 A4 A5 S1"),
+        ("generate_figures.py", "1 2 A1 A2 A3 A4 A5"),
     ):
         result = run_script(script, "--list")
         assert result.returncode == 0, result.stderr
@@ -37,6 +37,11 @@ def test_exhibit_numbers():
     assert len(result.stdout.splitlines()) == 1
     assert "figA2_five_days.pdf" in result.stdout
     assert "figures/forest.csv" in result.stdout
+    result = run_script("generate_figures.py", "--list", "--only", "A5")
+    assert result.returncode == 0
+    for member in ("figures/figA5.tex", "figA5_diagnostics.pdf", "hits.csv", "violations.csv"):
+        assert member in result.stdout
+    assert "tables/table3.tex" in run_script("generate_tables.py", "--list", "--only", "3").stdout
 
 
 def test_missing_archive_fails_before_output(tmp_path):

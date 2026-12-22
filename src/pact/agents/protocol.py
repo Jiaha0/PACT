@@ -7,7 +7,7 @@ import json
 import re
 from decimal import Decimal
 
-from pact.agents.tools import PARAMETER_HELP, SIGNATURES
+from pact.agents.tools import BASE_CONDITIONS, PARAMETER_HELP, SIGNATURES
 from pact.experiments.design import SCOUT_ID
 from pact.experiments.inputs import PARAMETERS
 from pact.experiments.responses import _check
@@ -54,7 +54,7 @@ def first_messages(config, question, condition):
 
 
 def matrix(config):
-    if config['shards'] != list(SHARDS) or config['conditions'] != list(SIGNATURES):
+    if config['shards'] != list(SHARDS) or config['conditions'] != list(BASE_CONDITIONS):
         raise ValueError('Agent shards or conditions differ from the frozen protocol')
     questions = {q['question_id']: q for q in main_questions()}
     rest = sorted(questions.keys() - DEV_IDS)

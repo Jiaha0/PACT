@@ -1,0 +1,163 @@
+{
+  "confusion": {
+    "ashare_channel_plausible": [
+      [
+        608,
+        4,
+        61
+      ],
+      [
+        0,
+        3,
+        4
+      ],
+      [
+        8,
+        6,
+        25
+      ]
+    ],
+    "empty_nonempty": [
+      [
+        74,
+        10
+      ],
+      [
+        3,
+        113
+      ]
+    ],
+    "event_family_distinct": [
+      [
+        418,
+        1,
+        2
+      ],
+      [
+        18,
+        1,
+        2
+      ],
+      [
+        263,
+        3,
+        11
+      ]
+    ],
+    "material_new_info": [
+      [
+        629,
+        1,
+        18
+      ],
+      [
+        17,
+        2,
+        5
+      ],
+      [
+        38,
+        1,
+        8
+      ]
+    ],
+    "non_reject_vs_reject": [
+      [
+        674,
+        14
+      ],
+      [
+        25,
+        6
+      ]
+    ],
+    "time_boundary_valid": [
+      [
+        709,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "verdict": [
+      [
+        301,
+        34,
+        3
+      ],
+      [
+        273,
+        66,
+        11
+      ],
+      [
+        11,
+        14,
+        6
+      ]
+    ]
+  },
+  "extraction": {
+    "admitted": [
+      504,
+      974,
+      383
+    ],
+    "holds_equity_in": [
+      175,
+      147,
+      81
+    ],
+    "operates_in_industry": [
+      98,
+      79,
+      31
+    ],
+    "operates_in_region": [
+      124,
+      144,
+      86
+    ],
+    "produces": [
+      275,
+      543,
+      142
+    ],
+    "purchases_from": [
+      19,
+      18,
+      18
+    ],
+    "supplies_to": [
+      34,
+      16,
+      15
+    ],
+    "uses_material": [
+      14,
+      27,
+      10
+    ]
+  },
+  "triples": {
+    "normalized_entities": [
+      974,
+      1140,
+      769
+    ],
+    "strict_evidence_overlap": [
+      974,
+      1140,
+      761
+    ]
+  }
+}

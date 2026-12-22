@@ -13,8 +13,13 @@ from pact.storage import load_prediction_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Byte digests from the independent archive that predates the module split.
+# Digests of the numeric exports and the exact configuration and schema bytes.
 INPUTS = {
+    "audit/agreement.json": "8c6232602a5aa81c3ec17440a2952bb53bb4bd66153902dd6d0df103c971d433",
+    "audit/controls.csv": "cb5a665ad249fd0946fbfd987efe06388d528d6300996e3649594483f7e41e59",
+    "audit/evidence.csv": "f2d6ed80712d1ff33e0f7b71a706a2dcb959f9c1aaa1f323b52d89f04408f09e",
+    "audit/filtered.csv": "207b1840e15d27d3e72939b24a6cdd44d9ab10835f909cb438a12963fddc5022",
+    "audit/reviews.csv": "43c2258d3cfe6de78df9124686e2e30f16da4d91f8715a3a247dfe0743d69b9d",
     "audit/categories.csv": "48620b31704291edbf4d6f5c09dfecaa26f6db060bdac01885a3be2202241f79",
     "audit/daily.csv": "206dc721d1ff4e9d6d7ce1a553f0770faffcd80c40930fefc110fb59b8b82186",
     "audit/event_means.csv": "fbf984774097e72a3b389fb08d07a11e8f062a6fc5059e2623a11fc91bd5cfb2",

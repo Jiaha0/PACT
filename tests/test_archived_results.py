@@ -1,4 +1,4 @@
-"""Offline regression tests against the archived scores and pre-refactor estimates."""
+"""Offline regression tests against the archived scores and paired estimates."""
 
 import csv
 import json

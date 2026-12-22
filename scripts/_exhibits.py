@@ -12,9 +12,9 @@ SOURCES = "PACT_Figure_Sources.zip"
 
 # A different revision could silently pair a plot with numbers from another run.
 ARCHIVE_HASHES = {
-    LATEX: "5e7a6ba07c0ce9057c2479666445a74513941f31ce361df43d91021ebc0705d2",
-    DATA: "41de1d3c4f293184b18bd2eeefdb3325b028f0d714e29e06405b29c69d950c0e",
-    SOURCES: "eeee0155408b7cca6efdf11dbd65d3e01321a6f8b54cb787eae1fddf8edc88f0",
+    LATEX: "4c1be273952815270f44821c8d61f71ec14abd0f47151857dfe2fd9d6a365be0",
+    DATA: "460f99a2eae2049e68730b1231ec3c9c1c5d2bfcd08270adc4a0f506d0c59404",
+    SOURCES: "eac72027080a6381c136a8f11b09bd10680291873e4e6d0b4698c17b1b3b0ca3",
 }
 
 # Paths are declared by the two scripts. Never unpack arbitrary archive entries.

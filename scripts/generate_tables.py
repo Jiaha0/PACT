@@ -1,30 +1,12 @@
-"""Recover the numbered table sources and printed values from the paper ZIPs."""
+"""Recover table sources and printed values from the paper archives."""
 
 from _exhibits import DATA, LATEX, run
 
 TABLES = {
-    "1": "benchmark",
-    "2": "arms",
-    "3": "main",
-    "4": "strata",
-    "5": "agent",
-    "A1": "related_work",
-    "A2": "",
-    "A3": "",
-    "A4": "",
-    "A5": "",
-    "A6": "",
+    number: [(LATEX, f"tables/table{number}.tex"), (DATA, f"tables/Table_{number}.csv")]
+    for number in ("1", "2", "3", "4", "5", "A1", "A2", "A3", "A4", "A5", "A6")
 }
 
 
 if __name__ == "__main__":
-    run(
-        "Table",
-        {
-            number: [
-                (LATEX, f"tables/table{number}{'_' + suffix if suffix else ''}.tex"),
-                (DATA, f"tables/Table_{number}.csv"),
-            ]
-            for number, suffix in TABLES.items()
-        },
-    )
+    run("Table", TABLES)

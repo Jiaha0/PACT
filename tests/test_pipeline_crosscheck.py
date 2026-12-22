@@ -5,7 +5,7 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from audit.audit import block_sensitivity, derive, load_events, paired_effects
+from audit.audit import block_sensitivity, derive, paired_effects, read_baseline
 from audit.check_pipeline import compare, expected_summary, pipeline_json
 
 
@@ -46,14 +46,14 @@ def test_pipeline_rejects_changed_result(estimates, path):
         compare(estimates, altered)
 
 
-# Reference p-values from the pre-refactor run. Preserve the integer numerator
+# Reference p-values from the paired exports. Preserve the integer numerator
 # of each Monte Carlo p-value, including the one-count correction.
 @pytest.mark.parametrize(
     "cutoff, raw, adjusted",
     [(10, [108, 57, 2957], [216, 171, 2957]), (30, [986, 24, 1], [986, 48, 3])],
 )
 def test_h2_family(cutoff, raw, adjusted):
-    days, _, events = load_events()
+    _, days, _, events = read_baseline()
     estimates = paired_effects(days, events, cutoff)
     family = ("B-D", "C-E", "(C-E)-(B-D)")
     for field, expected in (("p_value", raw), ("holm_adjusted_p_value", adjusted)):
@@ -76,10 +76,10 @@ def test_table_4_category_tests_from_event_means():
         np.testing.assert_allclose(p, np.array(numerators) / 5001, rtol=0, atol=1e-14)
 
 
-def test_table_a6_block_sensitivity():
-    days, _, events = load_events()
+def test_main_and_tool_block_sensitivity():
+    _, days, _, events = read_baseline()
     actual = dict(block_sensitivity(days, events))
-    # H1@10, H1@30, H3@30, adjusted H2@30, single change, agent @10, @30 and change.
+    # C-B at both ranks, C-F@30, adjusted news gap at 30, single change, agent @10, @30 and change.
     expected = {
         5: [972, 1, 1, 6, 1, 141, 245, 2],
         10: [1033, 1, 1, 3, 1, 121, 210, 1],

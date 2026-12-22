@@ -1,24 +1,23 @@
-"""Recover numbered figures, captions, editable files and matching data."""
+"""Recover the seven numbered figures and their inputs from the paper archives."""
 
 from _exhibits import DATA, LATEX, SOURCES, run
 
-# Shared CSVs retain all original rows. See docs/exhibits.md for panel filters.
 FIGURES = {
-    "1": ("protocol", ("cases", "case_scores")),
-    "2": ("depth", ("delta_curves", "delta_depth", "decomposition")),
+    "1": ("protocol", ("cases", "q0313", "evidence_use")),
+    "2": ("depth", ("depth36", "bands", "capacity_fraction_30")),
     "A1": ("categories", ("forest", "curves")),
     "A2": ("five_days", ("forest", "curves")),
-    "A3": ("budget", ("budget660",)),
+    "A3": ("budget", ("agents36", "quota36")),
     "A4": ("cases", ("cases", "slots")),
-    "A5": ("traces", ("slots", "slots_tools", "slots_seeds", "retrieved_firms")),
-    "S1": ("diagnostics", ("shock", "accuracy")),
+    "A5": ("diagnostics", ("hits", "violations")),
 }
 
 
-def figure_members(stem, datasets):
+def figure_members(number, suffix, datasets):
+    stem = f"fig{number}_{suffix}"
     return [
-        (LATEX, f"figures/{stem}.tex"),
-        (LATEX, f"Plots/{stem}.pdf"),
+        (LATEX, f"figures/fig{number}.tex"),
+        (LATEX, f"figures/{stem}.pdf"),
         (SOURCES, f"{stem}.svg"),
         (SOURCES, f"{stem}.vsdx"),
         *((DATA, f"figures/{name}.csv") for name in datasets),
@@ -28,8 +27,5 @@ def figure_members(stem, datasets):
 if __name__ == "__main__":
     run(
         "Figure",
-        {
-            number: figure_members(f"fig{number}_{suffix}", datasets)
-            for number, (suffix, datasets) in FIGURES.items()
-        },
+        {number: figure_members(number, *members) for number, members in FIGURES.items()},
     )

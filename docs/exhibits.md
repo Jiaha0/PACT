@@ -1,55 +1,61 @@
 # Paper tables and figures
 
-Use the paper's printed identifiers, including the appendix prefixes. The commands restore the exact TeX, artwork and CSV files from the companion archives. They do not rerun retrieval, regenerate the artwork from points or estimate new statistics. For a separate calculation from event scores, run `python -B audit/audit.py` from the project root.
+The checkout recomputes results from event scores and audit counts. The companion archives provide the paper artwork, typeset tables and printed values. Both workflows start at the [project root](../README.md).
 
-## Restore the files
-
-Python 3.12 and its standard library are sufficient. From the project root, run either or both commands. Each output path must be new.
+## Recompute estimates
 
 ```sh
-python -B scripts/generate_tables.py --output build/tables
-python -B scripts/generate_figures.py --output build/figures
+uv run --frozen python scripts/reproduce_results.py --pipeline --output build/results
 ```
 
-By default the scripts look one directory above the project for `PACT_LaTeX.zip` and `PACT_Figure_Table_Data.zip`. Figures also require `PACT_Figure_Sources.zip`. Use `--archives DIR` if you store these files elsewhere. A checksum mismatch indicates that an archive differs from the exact paper bundle, including possible repacking.
+Use a new output directory. Each computed table has a CSV file with unrounded results, separate lower and upper interval columns and explicit panel names where applicable. The file `forest.csv` contains the two horizons in Figures A1 and A2. Each reader and cutoff uses its own event-level contrast.
+
+| Table | Contents | Basis for verification |
+|---|---|---|
+| 1 | Corpus, samples and human review | Printed counts. The audit statistics also appear in A2. |
+| 2 | Single-turn inputs | Design and seed allocation |
+| 3 | Qwen systems and paired contrasts | [Event means](../audit/event_means.csv), [controls](../audit/controls.csv), [usage](../audit/evidence.csv) |
+| 4 | Reader differences by category | Separate corporate and pooled non-corporate means, paired by day |
+| 5 | Tool quotas and score components | Session means and paired Qwen results |
+| A1 | 24 related studies | Citation keys and design comparisons from the typeset source |
+| A2 | Extraction and agreement | [Counts and confusion matrices](../audit/agreement.json) |
+| A3 | Card sequence and news-only comparisons | Scores and valid contributions, with separate duplicate and other penalties |
+| A4 | Nine retrieval ablations | Full system minus each variant, with three-seed and matching-seed references |
+| A5 | Interactions and [review subsets](../audit/reviews.csv) | Four group contrasts, six system pairs and their 24 combinations |
+| A6 | Rank segments and alternative scoring | Component means and [filtered-list contrasts](../audit/filtered.csv) |
+
+[Table calculations](../audit/tables.py) use the same rank lists for both cutoffs. [Sensitivity tests](../audit/sensitivity.py) keep rank positions fixed while changing the penalty weight. The filtered-list columns instead shift eligible predictions forward and fill empty positions with zero or −1. A6 records unadjusted two-sided significance separately from the numeric columns.
+
+## Restore the paper assets
+
+Keep `PACT_LaTeX.zip`, `PACT_Figure_Sources.zip` and `PACT_Figure_Table_Data.zip` together. The scripts look one directory above the checkout by default. Use `--archives` to choose another directory. Listing works without any archives.
 
 ```sh
-python -B scripts/generate_tables.py --only 3 4 5 A6 --archives ../paper --output build/results
-python -B scripts/generate_figures.py --only 2 A1 --archives ../paper --output build/depth
-python -B scripts/generate_figures.py --list
+python scripts/generate_tables.py --list
+python scripts/generate_figures.py --list
+python scripts/generate_tables.py --archives .. --output build/tables
+python scripts/generate_figures.py --archives .. --output build/figures
+python scripts/generate_figures.py --archives .. --only 2 A3 --output build/selected
 ```
 
-Use `--list` on either script to inspect the mapping without any ZIP files. Each output directory includes `index.csv` with the exhibit number, original archive, relative path and SHA-256 of each file. The scripts preserve original bytes and store shared CSVs once per output directory. A shared CSV can contain events or panels outside the selected figure.
+Restoration checks the SHA-256 digest of every requested archive before writing. It copies the selected source files into a fresh directory and records each member and digest in `index.csv`. The scripts restore the finished drawings. Editing the CSV files alone does not redraw a PDF or a Visio document.
 
-## Table map
-
-Each table has a TeX fragment and a matching `tables/Table_<number>.csv`. The CSVs preserve reported precision. Blank fields denote quantities omitted from a row. Compile fragments in the paper's LaTeX project, which supplies the macros, citations and layout.
-
-| Table | TeX file in `tables/` | What to check |
+| Figure | Stem | Data under `figures/` in the data ZIP |
 |---|---|---|
-| 1 | table1_benchmark.tex | Corpus size and extraction quality |
-| 2 | table2_arms.tex | News and evidence supplied to each arm |
-| 3 | table3_main.tex | Single-turn scores, components and paired differences |
-| 4 | table4_strata.tex | Event groups and rank cutoffs |
-| 5 | table5_agent.tex | Agentic retrieval and changes across cutoffs |
-| A1 | tableA1_related_work.tex | Study designs and BibTeX keys |
-| A2 | tableA2.tex | Per-relation extraction counts |
-| A3 | tableA3.tex | Usage, costs and tool efficiency |
-| A4 | tableA4.tex | Five-day comparisons |
-| A5 | tableA5.tex | Retrieval ablations and seed choices |
-| A6 | tableA6.tex | Block lengths and score decomposition |
+| 1 | `fig1_protocol` | `cases`, `q0313`, `evidence_use` |
+| 2 | `fig2_depth` | `depth36`, `bands`, `capacity_fraction_30` |
+| A1 | `figA1_categories` | `forest`, `curves` with window `A60` |
+| A2 | `figA2_five_days` | `forest`, `curves` with window `A5d` |
+| A3 | `figA3_budget` | `agents36`, `quota36` |
+| A4 | `figA4_cases` | `cases`, `slots` |
+| A5 | `figA5_diagnostics` | `hits`, `violations` |
 
-## Figure map
+Every stem has a PDF in the LaTeX archive and an SVG and VSDX in the source archive. Captions use `figures/fig<number>.tex`. Plot inputs use the original identifiers `B_card`, `F_card`, `C5` and `C5_noscore` for the paper's B_c, F_c, C and C_0. Import ticker columns as strings to preserve leading zeros.
 
-For each stem, `Plots/` contains the paper PDF and `figures/` contains the caption TeX and numerical CSVs. The editable SVG and Visio sources are at the output root. Import security identifiers as text to retain leading zeros.
+## Compare the two workflows
 
-| Figure | Stem | CSV names and relevant rows |
-|---|---|---|
-| 1 | fig1_protocol | cases, case_scores for Q0313. The diagram also describes the protocol. |
-| 2 | fig2_depth | delta_curves, delta_depth, decomposition. Check the regime, group and rank cutoff. |
-| A1 | figA1_categories | forest, curves with `window=A60` |
-| A2 | figA2_five_days | forest, curves with `window=A5d` |
-| A3 | figA3_budget | budget660 by method and round |
-| A4 | figA4_cases | cases and slots for Q0732, Q0684, Q0313 and Q0571 |
-| A5 | figA5_traces | slots, slots_tools, slots_seeds, retrieved_firms for Q0242, Q0732 and Q0762 |
-| S1 | figS1_diagnostics | shock, accuracy for absolute standardized returns of at least two |
+```sh
+uv run --frozen python scripts/reproduce_results.py --pipeline --archives ..
+```
+
+This also checks the printed numerical entries of the eight computed tables, including both confidence limits and p-value thresholds. It compares the 40 forest plot rows with their full-precision estimates, intervals and p-values. The remaining figure inputs include selected cases, intermediate ranks, tool trajectories and conditional hit counts. They support inspection of those panels independently of the top-ten and top-thirty score checks.

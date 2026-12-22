@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .audit import load_events, paired_effects
+from .audit import paired_effects, read_baseline
 from .reproduce import DAYS, DRAWS, SEED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def expected_summary():
     """Match the CLI's six-decimal JSON precision only after all inference is complete."""
-    days, _, events = load_events()
+    _, days, _, events = read_baseline()
 
     def summary(k, agent=False):
         effects = paired_effects(days, events, k, agent=agent)

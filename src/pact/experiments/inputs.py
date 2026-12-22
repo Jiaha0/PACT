@@ -121,3 +121,12 @@ def parse_predictions(content, mode='strict'):
                     r'\.(SH|SZ|SS)\Z', '', entry['security_id'], flags=re.I
                 )
     return predictions
+
+
+def parse_reader_predictions(content, reader):
+    """Apply each reader's fixed primary parser without repairing individual predictions."""
+    if reader == "Qwen":
+        return parse_predictions(content)
+    if reader == "DeepSeek":
+        return parse_predictions(content, mode="fence_stripped_diagnostic")
+    raise ValueError("Unknown reader")

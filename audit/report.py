@@ -8,12 +8,10 @@ import math
 from pathlib import Path
 from zipfile import ZipFile
 
-import numpy as np
-
 from scripts._exhibits import ARCHIVE_HASHES, DATA
 
-from .forest import forest_rows
-from .study import READERS, SCORE, Study, interval, p_value
+from .figures import compute_plots
+from .study import SCORE, Study
 from .tables import compute_tables
 
 
@@ -29,15 +27,19 @@ def check_value(value, printed):
         return sum(check_value(v, p) for v, p in zip(value, printed[1:-1].split(","), strict=True))
     if not math.isfinite(value):
         raise ValueError("Non-finite result")
+    if not printed.strip():
+        raise ValueError("Missing numeric entry")
     if printed.startswith("<"):
         if not 0 <= value < float(printed[1:]):
             raise ValueError("Threshold mismatch")
         return 1
     number = printed.replace(",", "").rstrip("%").strip()
     digits = len(number.partition(".")[2])
+    if not math.isfinite(float(number)):
+        raise ValueError("Non-finite printed value")
     if abs(float(number) - value) > 0.5 * 10 ** (-digits) + 1e-12:
         raise ValueError("Printed precision mismatch")
-    if number.startswith("-") and value >= 0:
+    if (number.startswith("-") and value >= 0) or (number.startswith("+") and value < 0):
         raise ValueError("Sign mismatch")
     return 1
 
@@ -45,6 +47,16 @@ def check_value(value, printed):
 def compare_table(name, computed, printed):
     count = 0
     for i, (row, reference) in enumerate(zip(computed, printed, strict=True), 1):
+        for key, text in reference.items():
+            if name == "A2" and key in ("kappa", "ac1") and text == "–":
+                # Agreement on individual triples uses F1, with no finite label universe.
+                continue
+            if (
+                text
+                and key not in row
+                and (name, key) not in {("5", "cap_and_defaults"), ("3", "comparison")}
+            ):
+                raise ValueError(f"Table {name} row {i}: unverified field {key}")
         for key, value in row.items():
             text = reference[key]
             # The study uses descriptive row labels and units for these quantities.
@@ -63,7 +75,44 @@ def compare_table(name, computed, printed):
     return count
 
 
-def compare_paper(directory, tables, forest):
+def compare_plot(name, calculated, printed, keys):
+    """Match unordered plot rows by their explicit labels and check every published field."""
+
+    def key(row):
+        return tuple(str(row[k]) for k in keys)
+
+    lookup = {key(row): row for row in calculated}
+    if len(lookup) != len(calculated):
+        raise ValueError(f"Duplicate calculated rows in {name}")
+    for row in printed:
+        match = lookup.pop(key(row), None)
+        if match is None:
+            raise ValueError(f"Unexpected or duplicate {name} row {key(row)}")
+        for field, expected in row.items():
+            if field in keys:
+                continue
+            actual = match[field]
+            if isinstance(actual, str):
+                equal = actual == expected
+            else:
+                equal = math.isclose(actual, float(expected), rel_tol=0, abs_tol=1e-12)
+            if not equal:
+                raise ValueError(f"{name}: mismatch at {key(row)} {field}")
+    if lookup:
+        raise ValueError(f"Missing rows in {name}")
+
+
+PLOT_KEYS = {
+    "forest": ("window", "k", "group", "contrast"),
+    "depth": ("reader", "group", "contrast", "k"),
+    "bands": ("contrast", "k"),
+    "quota_gap": ("method",),
+    "violations": ("method",),
+    "capacity_fraction_30": ("reader", "basis", "card"),
+}
+
+
+def compare_paper(directory, tables, plots):
     path = directory / DATA
     with path.open("rb") as source:
         if hashlib.file_digest(source, "sha256").hexdigest() != ARCHIVE_HASHES[DATA]:
@@ -74,32 +123,22 @@ def compare_paper(directory, tables, forest):
             for name, table in tables.items():
                 raw = archive.read(f"tables/Table_{name}.csv").decode("utf-8-sig")
                 count += compare_table(name, table, csv.DictReader(io.StringIO(raw)))
-            records = csv.DictReader(
-                io.StringIO(archive.read("figures/forest.csv").decode("utf-8-sig"))
-            )
-
-            def key(row):
-                return row["window"], int(row["k"]), row["group"], row["contrast"]
-
-            ref = {key(r): r for r in records}
-            if len(ref) != len(forest):
-                raise ValueError("Unexpected number of forest plot rows")
-            for row in forest:
-                match = ref[key(row)]
-                for field in ("estimate", "ci_low", "ci_high", "p_unadjusted", "n_supported"):
-                    if not math.isclose(row[field], float(match[field]), rel_tol=0, abs_tol=1e-12):
-                        raise ValueError(f"Forest plot mismatch at {key(row)} {field}")
-    print(f"Checked {len(forest)} plotting rows in Figures A1 and A2.")
+            for name, keys in PLOT_KEYS.items():
+                raw = archive.read(f"figures/{name}.csv").decode("utf-8-sig")
+                compare_plot(name, plots[name], csv.DictReader(io.StringIO(raw)), keys)
+    print(
+        f"Checked {sum(map(len, plots.values()))} plotting rows in Figures 2, A1, A2, A3c and A5c."
+    )
     print(
         f"Checked {count} numeric entries across {len(tables)} tables, counting CI endpoints separately."
     )
 
 
-def write_tables(directory, tables, forest):
+def write_tables(directory, tables, plots):
     """Retain full floating-point values and split confidence limits for analysis."""
     directory.mkdir(parents=True, exist_ok=False)
     datasets = {f"Table_{name}": table for name, table in tables.items()}
-    datasets["forest"] = forest
+    datasets.update(plots)
     for name, table in datasets.items():
         rows = []
         for item in table:
@@ -117,70 +156,55 @@ def write_tables(directory, tables, forest):
             writer.writerows(rows)
 
 
-def summary(study, tables):
-    print("Reader      C-B @10   C-B @30    Card share (95% CI)       C-B_c @30      p")
-    for reader, expected in zip(
-        READERS,
-        (
-            (0.0088, 0.0555, 0.0016, 0.729, 97.2, 81.1, 113.8),
-            (-0.0056, 0.0662, 0.0027, 0.536, 95.9, 83.5, 110.1),
-        ),
-        strict=True,
-    ):
-        g10, g30 = (study.gap("C", "B", k, reader)[:, SCORE].mean() for k in (10, 30))
-        card = study.sample(study.gap("C", "B_c", 30, reader)[:, SCORE])
-        share = 100 * study.card_share(reader)
-        low, high = interval(share)
-        p = p_value(card)
-        np.testing.assert_allclose([g10, g30, card[0]], expected[:3], rtol=0, atol=0.00005)
-        np.testing.assert_allclose(p, expected[3], rtol=0, atol=0.0005)
-        np.testing.assert_allclose([share[0], low, high], expected[4:], rtol=0, atol=0.05)
+def summary(study, tables, cards):
+    print(
+        "Reader     Baseline     C-B @10   C-B @30    Card share (95% CI)       Residual @30    p"
+    )
+    for row in cards:
+        reader = row["reader"]
+        g10 = study.gap("C", "B", 10, reader)[:, SCORE].mean()
+        low, high = row["share_ci"]
         print(
-            f"{reader:10} {g10:+.4f}   {g30:+.4f}   {share[0]:5.1f}% [{low:.1f}%, {high:.1f}%]"
-            f"        {card[0]:+.4f}    {p:.3f}"
+            f"{reader:10} {row['card']:11} {g10:+.4f}   {row['total']:+.4f}   "
+            f"{100 * row['descriptive_fraction']:5.1f}% [{100 * low:.1f}%, {100 * high:.1f}%]"
+            f"        {row['graph_minus_card']:+.4f}    {row['residual_p']:.3f}"
         )
-    print("\nCorporate, C-B_c @10, 178 events")
-    for reader, expected in zip(
-        (*READERS, "Qwen matched"),
-        ((0.0303, 0.0114), (0.0324, 0.0038), (0.0238, 0.0516)),
-        strict=True,
-    ):
-        gap = study.sample(study.gap("C", "B_c", 10, reader)[:, SCORE], study.corporate)
-        np.testing.assert_allclose([gap[0], p_value(gap)], expected, rtol=0, atol=0.00005)
-        print(f"{reader:14} {gap[0]:+.4f}  p={p_value(gap):.4f}")
+    print(f"\nCorporate contrasts at 10, {study.corporate.sum()} events")
+    for row in tables["4"]:
+        if row["panel"] == "B" and row["contrast"].endswith(", score"):
+            for reader in ("qwen", "deepseek"):
+                if reader + "_delta10" in row:
+                    print(
+                        f"{reader:10} {row['contrast']:24} {row[reader + '_delta10']:+.4f}  "
+                        f"p={row[reader + '_p']:.4f}"
+                    )
     shares = [row["share10"] for row in tables["5"] if row["panel"] == "C"]
-    np.testing.assert_allclose(shares, [81.3, 72.0], rtol=0, atol=0.05)
     print(f"\nTool penalty share at 10: {shares[0]:.1f}% original, {shares[1]:.1f}% equal quotas")
     print("Recomputed tables " + ", ".join(tables))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, help="New directory for unrounded table CSVs")
-    parser.add_argument(
-        "--archives", type=Path, help="Check the companion data ZIP in this directory"
-    )
+    parser.add_argument("--output", type=Path, help="New directory for unrounded result CSVs")
+    parser.add_argument("--archives", type=Path, help="Directory containing the companion data ZIP")
     args = parser.parse_args()
     study = Study()
     tables = compute_tables(study)
-    summary(study, tables)
-    forest = list(forest_rows(study))
+    plots = compute_plots(study)
+    summary(study, tables, plots["capacity_fraction_30"])
     five_days = [
         row
-        for row in forest
+        for row in plots["forest"]
         if row["window"] == "A5d" and row["group"] == "all" and row["contrast"] == "C-B"
     ]
-    np.testing.assert_allclose(
-        [r["estimate"] for r in five_days], [0.0026, 0.0473], rtol=0, atol=0.00005
-    )
     print(
-        "Five trading days, 587 events: "
+        f"Five trading days, {five_days[0]['n_supported']} events: "
         + ", ".join(f"@{r['k']} {r['estimate']:+.4f}" for r in five_days)
     )
     if args.archives:
-        compare_paper(args.archives, tables, forest)
+        compare_paper(args.archives, tables, plots)
     if args.output:
-        write_tables(args.output, tables, forest)
+        write_tables(args.output, tables, plots)
 
 
 if __name__ == "__main__":

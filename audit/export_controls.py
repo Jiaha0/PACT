@@ -20,10 +20,16 @@ GROUPS = {
     "industry_supply_chain": "Industry",
 }
 BASE = {**{a: a for a in "ABDEF"}, "C5": "C", **{a + "_agent": a + "_agent" for a in "BCF"}}
-CONTROLS = {
+SEEDS = (202601, 202602, 202603)
+REPEATED = {
+    "B": "B",
+    "C5": "C",
+    "B_card_long": "B_l",
     "B_card": "B_c",
     "F_card": "F_c",
     "C5_noscore": "C_0",
+}
+SINGLE = {
     "B_agent_sym": "B_agent_sym",
     "C1": "Path-Enumerated",
     "C2": "PageRank",
@@ -71,10 +77,22 @@ def components(runs):
     return [fmean(r[key] for r in runs) for key in COMPONENTS]
 
 
-def filtered_differences(runs):
-    for baseline in ("B", "B_card"):
-        for field in ("filtered_zero", "filtered_minus_one"):
-            yield fmean(r[field] for r in runs["C5"]) - fmean(r[field] for r in runs[baseline])
+def filtered_differences(runs, baseline):
+    for field in ("filtered_zero", "filtered_minus_one"):
+        yield fmean(row[field] for row in runs["C5"]) - fmean(row[field] for row in runs[baseline])
+
+
+def long_usage(path, support):
+    records = [r for r in read_csv(path) if r["question_id"] in support]
+    if (
+        {r["question_id"] for r in records} != support
+        or len(records) != len(support)
+        or any(r["partition"] != "rest_689" for r in records)
+    ):
+        raise ValueError("Unexpected long-card evidence sample")
+    chars = fmean(int(r["B_card_long_chars"]) for r in records)
+    firms = fmean(int(r["B_card_long_firms"]) for r in records)
+    return "B_l", len(records), chars, firms, ""
 
 
 def agreement_counts(human, extraction):
@@ -125,11 +143,18 @@ def export(source, destination):
     days = [d for d in json.loads(calendar.read_bytes())["days"] if 20250507 <= d <= 20260930]
     main = read_scores(verified("attribution_v1_question_values.jsonl.gz"), support)
     second = read_scores(verified("external_validity_v1_question_values.jsonl.gz"), support)
+    cards = read_scores(verified("cards3_v1_question_values.jsonl.gz"), support)
+    if tuple(json.loads(verified("cards3_v1.json").read_bytes())["seeds"]) != SEEDS:
+        raise ValueError("Wrong Qwen seed order")
     base = {(r["event"], r["arm"], int(r["k"])): r for r in read_csv(HERE / "event_means.csv")}
     scores, filtered = [], []
     for (event, k), row in sorted(main.items()):
         ds = second[event, k]
-        if any(row[f] != ds[f] for f in ("D", "category", "label_fingerprint")):
+        full = cards[event, k]
+        if any(
+            not row[field] == ds[field] == full[field]
+            for field in ("D", "category", "label_fingerprint")
+        ):
             raise ValueError(f"Reader alignment failed for {event}")
         runs = row["runs"]
         for name, arm in BASE.items():
@@ -143,24 +168,37 @@ def export(source, destination):
                 or any(abs(x - y) > 1e-12 for x, y in zip(actual, expected, strict=True))
             ):
                 raise ValueError(f"Original score mismatch in {event} {k} {name}")
-        for name, arm in CONTROLS.items():
+        repeated = full["runs"]
+        for name, results in repeated.items():
+            if len(results) != len(SEEDS):
+                raise ValueError(f"Missing repeated scores for {event} {name}")
+            if name != "B_card_long":
+                previous = runs[name]
+                if results[: len(previous)] != previous:
+                    raise ValueError(f"Reused scores disagree for {event} {k} {name}")
+        for name, arm in REPEATED.items():
+            for seed, run in zip(SEEDS, repeated[name], strict=True):
+                scores.append((event, "Qwen", arm, k, seed, *components([run])))
+        for name, arm in SINGLE.items():
             (run,) = runs[name]
-            scores.append((event, "Qwen", arm, k, *components([run])))
-        for name in ("B", "C5"):
-            scores.append((event, "Qwen", BASE[name] + "_202601", k, *components(runs[name][:1])))
+            scores.append((event, "Qwen", arm, k, SEEDS[0], *components([run])))
         deepseek = ds["runs"]["fence_stripped_primary"]
         for name, arm in SECOND.items():
             if components(runs[name]) != components(ds["runs"]["qwen_strict"][name]):
                 raise ValueError(f"Qwen reference mismatch in {event} {k} {name}")
             (run,) = deepseek[name]
-            scores.append((event, "DeepSeek", arm, k, *components([run])))
-        for reader, values in (("Qwen", runs), ("DeepSeek", deepseek)):
-            filtered.append((event, reader, k, *filtered_differences(values)))
+            scores.append((event, "DeepSeek", arm, k, SEEDS[0], *components([run])))
+        for reader, values in (("Qwen", repeated), ("DeepSeek", deepseek)):
+            for name in ("B", "B_card", "B_card_long"):
+                if name in values:
+                    filtered.append(
+                        (event, reader, REPEATED[name], k, *filtered_differences(values, name))
+                    )
     counts = agreement_counts(verified("human_audits_v1.csv"), verified("k0_gold_3tier_audit.json"))
     evidence = read_csv(verified("evidence_use.csv"))
     use = [
         (
-            (BASE | CONTROLS)[r["arm"]],
+            (BASE | REPEATED | SINGLE)[r["arm"]],
             int(r["n"]),
             float(r["mean_chars"]),
             float(r["mean_firms"]),
@@ -168,12 +206,13 @@ def export(source, destination):
         )
         for r in evidence
     ]
+    use.append(long_usage(verified("card_long_utilization.csv"), support))
     destination.mkdir(parents=True, exist_ok=False)
-    write_csv(destination, "controls.csv", "event reader arm k score valid dup other", scores)
+    write_csv(destination, "controls.csv", "event reader arm k seed score valid dup other", scores)
     write_csv(
         destination,
         "filtered.csv",
-        "event reader k text_zero text_minus1 card_zero card_minus1",
+        "event reader baseline k fill0 fill_minus1",
         filtered,
     )
     write_csv(destination, "evidence.csv", "arm n characters firms rounds", use)

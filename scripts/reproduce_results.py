@@ -1,4 +1,4 @@
-"""Recompute the paper's main 60-minute results from the archived scores, offline."""
+"""Recompute the paper's numerical results from the archived scores, offline."""
 
 from __future__ import annotations
 
@@ -17,7 +17,9 @@ def main() -> int:
         action="store_true",
         help="Check seven configurations and compare 12 contrasts with the independent pipeline.",
     )
-    parser.add_argument("--output", type=Path, help="New directory for unrounded table CSVs.")
+    parser.add_argument(
+        "--output", type=Path, help="New directory for unrounded table and figure CSVs."
+    )
     parser.add_argument("--archives", type=Path, help="Check printed numbers in the companion ZIP.")
     args = parser.parse_args()
     analysis = ["-m", "audit.report"]

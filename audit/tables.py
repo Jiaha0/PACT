@@ -3,7 +3,7 @@
 from .agreement import table_a2
 from .reproduce import holm
 from .sensitivity import table_a5, table_a6
-from .study import ABLATIONS, DEPTHS, DUP, OTHER, READERS, SCORE, VALID, interval, p_value
+from .study import ABLATIONS, DEPTHS, DUP, OTHER, READERS, SCORE, SEEDS, VALID, interval, p_value
 
 SYSTEMS = {
     "A": "No-RAG",
@@ -13,6 +13,7 @@ SYSTEMS = {
     "D": "Text w/o News",
     "E": "KG w/o News",
     "B_c": "Passage-Card",
+    "B_l": "Passage-Card-Long",
     "F_c": "Fact-Card",
     "C_0": "KG-NoScore",
 }
@@ -59,6 +60,7 @@ def table3(study):
             for a, b in (
                 ("C", "B"),
                 ("C", "B_c"),
+                ("C", "B_l"),
                 ("C", "F"),
                 ("F", "B"),
                 ("C", "A"),
@@ -92,10 +94,13 @@ def table4(study, tests):
             row[prefix + "_ci10"] = interval(trial)
             row[prefix + "_delta30"] = study.gap("C", "B", 30, reader)[mask, SCORE].mean()
         yield row
-    for label, component in (
-        ("Group difference in C-B", None),
-        ("Corporate C-B_c, score", SCORE),
-        ("Corporate C-B_c, S_valid", VALID),
+    for label, arm, component in (
+        ("Group difference in C-B", "B", None),
+        ("Corporate C-B_c, score", "B_c", SCORE),
+        ("Corporate C-B_c, S_valid", "B_c", VALID),
+        ("Corporate C-B_l, score", "B_l", SCORE),
+        ("Corporate C-B_l, S_valid", "B_l", VALID),
+        ("Corporate C-F_c, score", "F_c", SCORE),
     ):
         row = dict(
             panel="B",
@@ -103,31 +108,20 @@ def table4(study, tests):
             n=study.corporate.sum() if component is not None else len(study.days),
             adjustment="Holm (4)" if component is None else "none",
         )
-        for reader in READERS:
+        readers = READERS if arm in ("B", "B_c") else ("Qwen",)
+        for reader in readers:
             prefix = reader.lower()
             if component is None:
                 test = next(
                     t
                     for t in tests
-                    if t["panel"] == "A" and t["reader"] == reader and t["baseline"] == "Text-RAG"
+                    if t["panel"] == "A1" and t["reader"] == reader and t["baseline"] == "Text-RAG"
                 )
                 point, ci, p = test["interaction"], test["ci_interaction"], test["interaction_p4"]
             else:
-                trial = study.sample(
-                    study.gap("C", "B_c", 10, reader)[:, component], study.corporate
-                )
+                trial = study.sample(study.gap("C", arm, 10, reader)[:, component], study.corporate)
                 point, ci, p = trial[0], interval(trial), p_value(trial)
             row.update({prefix + "_delta10": point, prefix + "_ci10": ci, prefix + "_p": p})
-        yield row
-    for arm, k, mask, label in (
-        ("B", 30, study.all, "Overall C-B at 30"),
-        ("B_c", 10, study.corporate, "Corporate C-B_c at 10"),
-    ):
-        row = dict(panel="C", contrast=label, n=mask.sum())
-        for reader in READERS:
-            gap = study.gap("C", arm, k, reader)[mask].mean(axis=0)
-            row[reader.lower() + "_lambda1"] = gap[SCORE]
-            row[reader.lower() + "_lambda0"] = gap[VALID]
         yield row
 
 
@@ -145,16 +139,19 @@ def table5(study):
             dup30=study.arm(arm, 30)[:, DUP].mean(),
         )
     pairs = (
-        ("Single-turn C-B (seed 202601)", "C_202601", "B_202601"),
-        ("Single-turn C-B (three seeds)", "C", "B"),
-        ("KG-Agent - Text-Agent", "C_agent", "B_agent"),
-        ("KG-Agent - Text-Agent-Sym", "C_agent", "B_agent_sym"),
-        ("Text-Agent-Sym - Text-Agent", "B_agent_sym", "B_agent"),
+        ("Single-turn C-B (seed 202601)", "C", "B", SEEDS[0]),
+        ("Single-turn C-B (three seeds)", "C", "B", None),
+        ("KG-Agent - Text-Agent", "C_agent", "B_agent", None),
+        ("KG-Agent - Text-Agent-Sym", "C_agent", "B_agent_sym", None),
+        ("Text-Agent-Sym - Text-Agent", "B_agent_sym", "B_agent", None),
     )
-    by_k = {k: {name: study.gap(a, b, k)[:, SCORE] for name, a, b in pairs} for k in DEPTHS}
+    by_k = {
+        k: {name: study.gap(a, b, k, seed=seed)[:, SCORE] for name, a, b, seed in pairs}
+        for k in DEPTHS
+    }
     for name, fields in paired_fields(study, by_k).items():
         yield dict(panel="B", comparison=name, **fields)
-    for name, a, b in pairs[2:4]:
+    for name, a, b, _ in pairs[2:4]:
         gap = study.gap(a, b, 10).mean(axis=0)
         reduction = -(gap[DUP] + gap[OTHER])
         yield dict(
@@ -171,13 +168,23 @@ def table5(study):
 
 def table_a3(study):
     groups = (("Overall", study.all), ("Corporate", study.corporate))
-    sequence = (("B_c", "B"), ("F_c", "B_c"), ("C_0", "F_c"), ("C", "C_0"), ("C", "B_c"))
+    sequence = (
+        ("B_c", "B"),
+        ("B_l", "B_c"),
+        ("F_c", "B_l"),
+        ("C_0", "F_c"),
+        ("C", "C_0"),
+        ("C", "B_c"),
+        ("C", "B_l"),
+    )
     for group, mask in groups:
         for a, b in sequence:
             row = dict(panel="A", events=group, reader="Qwen", contrast=f"{a}-{b}")
             for k in DEPTHS:
                 gap = study.gap(a, b, k)
                 row[f"p{k}"] = p_value(study.sample(gap[:, SCORE], mask))
+                if group == "Corporate" and k == 10:
+                    row["p_valid10"] = p_value(study.sample(gap[:, VALID], mask))
                 for key, value in zip(
                     ("delta", "valid", "dup", "other"), gap[mask].mean(axis=0), strict=True
                 ):
@@ -185,7 +192,8 @@ def table_a3(study):
             yield row
     for group, mask in groups:
         for reader in READERS:
-            for arm in ("C", "B", "B_c"):
+            arms = ("C", "B", "B_c", "B_l") if reader == "Qwen" else ("C", "B", "B_c")
+            for arm in arms:
                 gap = study.gap(arm, "A", 10, reader)
                 score, valid, dup, other = gap[mask].mean(axis=0)
                 yield dict(
@@ -210,15 +218,34 @@ def table_a4(study):
             firms=float(study.evidence[variant]["firms"]),
             reference=SYSTEMS[arm],
         )
-        for basis, reference in (("mean", arm), ("matched", arm + "_202601")):
+        for basis, seed in (("mean", None), ("matched", SEEDS[0])):
             for k in DEPTHS:
-                values = study.gap(reference, variant, k)[:, SCORE]
+                values = study.gap(arm, variant, k, seed=seed)[:, SCORE]
                 trial = study.sample(values)
                 row[f"{basis}{k}"] = trial[0]
                 row[f"p_{basis}{k}"] = p_value(trial)
                 if k == 10:
                     row[f"corporate_{basis}10"] = values[study.corporate].mean()
         yield row
+
+
+def table_a7(study):
+    """Compare scores at the same seed, then resample the within-event means."""
+    for arm in ("B_c", "B_l", "F_c"):
+        for metric, column in (("Score", SCORE), ("S_valid", VALID)):
+            by_seed = {
+                f"seed_{seed}": study.gap("C", arm, 10, seed=seed)[:, column] for seed in SEEDS
+            }
+            means = sum(by_seed.values()) / len(SEEDS)
+            trial = study.sample(means, study.corporate)
+            yield dict(
+                contrast="KG-RAG - " + SYSTEMS[arm],
+                metric=metric,
+                **{key: values[study.corporate].mean() for key, values in by_seed.items()},
+                mean=trial[0],
+                ci=interval(trial),
+                p=p_value(trial),
+            )
 
 
 def compute_tables(study):
@@ -232,4 +259,5 @@ def compute_tables(study):
         "A4": list(table_a4(study)),
         "A5": interactions,
         "A6": list(table_a6(study)),
+        "A7": list(table_a7(study)),
     }

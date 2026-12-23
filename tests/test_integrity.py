@@ -16,9 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # Digests of the numeric exports and the exact configuration and schema bytes.
 INPUTS = {
     "audit/agreement.json": "8c6232602a5aa81c3ec17440a2952bb53bb4bd66153902dd6d0df103c971d433",
-    "audit/controls.csv": "cb5a665ad249fd0946fbfd987efe06388d528d6300996e3649594483f7e41e59",
-    "audit/evidence.csv": "f2d6ed80712d1ff33e0f7b71a706a2dcb959f9c1aaa1f323b52d89f04408f09e",
-    "audit/filtered.csv": "207b1840e15d27d3e72939b24a6cdd44d9ab10835f909cb438a12963fddc5022",
+    "audit/rank_components.csv": "0f6c2b9ae7438eb4aa801872941a34e6117fdf1b6d6ee8572e7b88055a9dd1fe",
+    "audit/rank_days.csv": "79eb31af8f594b386212a8f52c0e37d43a679a71cfa1dc2befd2ca293e7b0100",
+    "audit/controls.csv": "e9fa50a83631e5dccdedacf582db78cc3963bdba798833098518c6db62605dfb",
+    "audit/evidence.csv": "f7832792d4e9febf04fa6963969fe1092f77fb295273ce78a818aaaf06d6ec03",
+    "audit/filtered.csv": "4d7663fdd2e9baecfe70d32eb389e963087f3e0cafe217cc22ccbd106af4848c",
     "audit/reviews.csv": "43c2258d3cfe6de78df9124686e2e30f16da4d91f8715a3a247dfe0743d69b9d",
     "audit/categories.csv": "48620b31704291edbf4d6f5c09dfecaa26f6db060bdac01885a3be2202241f79",
     "audit/daily.csv": "206dc721d1ff4e9d6d7ce1a553f0770faffcd80c40930fefc110fb59b8b82186",

@@ -41,6 +41,10 @@ def forest_rows(study):
         "Industry": "industry_supply_chain",
         "Credit": "credit_governance",
     }
+    # The four category totals include held-out events with no observable return.
+    # They are sample metadata, independent of the horizon-specific masks.
+    held_out = {"Corporate": 182, "Policy": 295, "Industry": 41, "Credit": 171}
+    totals = {"all": sum(held_out.values()), **{labels[k]: n for k, n in held_out.items()}}
     masks = {"all": study.all, **{label: study.groups == group for group, label in labels.items()}}
     for window, expected in counts.items():
         support = np.isfinite(vectors[window, 10, "C-B"])
@@ -58,9 +62,11 @@ def forest_rows(study):
                     yield dict(
                         window=window,
                         k=k,
+                        stratum="overall" if group == "all" else "category",
                         group=group,
                         contrast=contrast,
                         n_supported=use.sum(),
+                        n_total=totals[group],
                         estimate=trial[0],
                         ci_low=low,
                         ci_high=high,

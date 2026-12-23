@@ -23,7 +23,7 @@ def run_script(name, *args):
 
 def test_exhibit_numbers():
     for script, numbers in (
-        ("generate_tables.py", "1 2 3 4 5 A1 A2 A3 A4 A5 A6"),
+        ("generate_tables.py", "1 2 3 4 5 A1 A2 A3 A4 A5 A6 A7"),
         ("generate_figures.py", "1 2 A1 A2 A3 A4 A5"),
     ):
         result = run_script(script, "--list")
@@ -41,6 +41,13 @@ def test_exhibit_numbers():
     assert result.returncode == 0
     for member in ("figures/figA5.tex", "figA5_diagnostics.pdf", "hits.csv", "violations.csv"):
         assert member in result.stdout
+    result = run_script("generate_figures.py", "--list", "--only", "2")
+    for stem in ("depth", "bands", "capacity_fraction_30"):
+        assert f"figures/{stem}.csv" in result.stdout
+    result = run_script("generate_figures.py", "--list", "--only", "A3")
+    assert "tool_budget.csv" in result.stdout and "quota_gap.csv" in result.stdout
+    result = run_script("generate_tables.py", "--list", "--only", "A7")
+    assert "tables/tableA7.tex" in result.stdout and "tables/Table_A7.csv" in result.stdout
     assert "tables/table3.tex" in run_script("generate_tables.py", "--list", "--only", "3").stdout
 
 

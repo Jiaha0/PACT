@@ -23,7 +23,10 @@ ABLATIONS = (
     "BM25 Only",
     "Dense Only",
 )
-QWEN = ("B_c", "F_c", "C_0", "B_agent_sym", "B_202601", "C_202601", *ABLATIONS)
+SEEDS = (202601, 202602, 202603)
+REPEATED = ("B", "C", "B_c", "B_l", "F_c", "C_0")
+SINGLE = ("B_agent_sym", *ABLATIONS)
+FILTERED = {"Qwen": ("B", "B_c", "B_l"), "DeepSeek": ("B", "B_c")}
 DEEPSEEK = ("A", "B", "B_c", "C")
 SCORE, VALID, DUP, OTHER = range(4)
 
@@ -42,23 +45,21 @@ def _components(row):
 
 
 def _filtered(row):
-    values = [float(row[key]) for key in ("text_zero", "text_minus1", "card_zero", "card_minus1")]
+    values = [float(row[key]) for key in ("fill0", "fill_minus1")]
     if not all(-2 <= value <= 2 for value in values):
         raise ValueError("Invalid filtered score difference")
     return values
 
 
-def _read_panel(path, ids, arms, parse):
-    """Key by event ID and require the complete reader × arm × cutoff design."""
+def _read_panel(path, ids, keys, width, parse):
+    """Align events explicitly. Require every planned cell exactly once."""
     positions = {q: i for i, q in enumerate(ids)}
-    values = {
-        (reader, arm, k): np.full((len(ids), 4), np.nan)
-        for reader, names in arms.items()
-        for arm in names
-        for k in DEPTHS
-    }
+    values = {key: np.full((len(ids), width), np.nan) for key in keys}
     for row in read_csv(path):
-        key = row["reader"], row.get("arm"), int(row["k"])
+        if "seed" in row:
+            key = row["reader"], row["arm"], int(row["k"]), int(row["seed"])
+        else:
+            key = row["reader"], row["baseline"], int(row["k"])
         q = row["event"]
         if q not in positions or key not in values:
             raise ValueError(f"Unexpected event or condition {q} {key}")
@@ -71,19 +72,42 @@ def _read_panel(path, ids, arms, parse):
     return values
 
 
+def _read_controls(directory, ids, base):
+    design = {
+        "Qwen": {**dict.fromkeys(REPEATED, SEEDS), **dict.fromkeys(SINGLE, SEEDS[:1])},
+        "DeepSeek": dict.fromkeys(DEEPSEEK, SEEDS[:1]),
+    }
+    keys = [
+        (reader, arm, k, seed)
+        for reader, arms in design.items()
+        for arm, seeds in arms.items()
+        for k in DEPTHS
+        for seed in seeds
+    ]
+    runs = _read_panel(directory / "controls.csv", ids, keys, 4, _components)
+    values = {("Qwen", arm, k): x for (arm, k), x in base.items()}
+    for reader, arms in design.items():
+        for arm, seeds in arms.items():
+            for k in DEPTHS:
+                key = reader, arm, k
+                mean = np.mean([runs[reader, arm, k, seed] for seed in seeds], axis=0)
+                if key in values:
+                    if not np.allclose(mean, values[key], rtol=0, atol=1e-12):
+                        raise ValueError(f"Seed means disagree with archived scores for {key}")
+                else:
+                    values[key] = mean
+    return runs, values
+
+
 class Study:
     """Rows are aligned to the baseline IDs. Columns are score, valid, duplicate and other."""
 
     def __init__(self, directory=HERE):
         ids, self.days, self.groups, base = read_baseline()
         self.ids = ids
-        self.values = _read_panel(
-            directory / "controls.csv", ids, {"Qwen": QWEN, "DeepSeek": DEEPSEEK}, _components
-        )
-        self.values.update({("Qwen", arm, k): x for (arm, k), x in base.items()})
-        self.filtered = _read_panel(
-            directory / "filtered.csv", ids, {r: (None,) for r in READERS}, _filtered
-        )
+        self.runs, self.values = _read_controls(directory, ids, base)
+        keys = [(r, arm, k) for r, arms in FILTERED.items() for arm in arms for k in DEPTHS]
+        self.filtered = _read_panel(directory / "filtered.csv", ids, keys, 2, _filtered)
         rows = read_csv(directory / "reviews.csv")
         refusals = {r["event"]: int(r["rejections"]) for r in rows}
         if len(rows) != len(ids) or set(refusals) != set(ids):
@@ -95,7 +119,7 @@ class Study:
         self.all = np.ones(len(ids), dtype=bool)
         rows = read_csv(directory / "evidence.csv")
         self.evidence = {r["arm"]: r for r in rows}
-        expected = set(ARMS + QWEN) - {"A", "B_202601", "C_202601"}
+        expected = set(ARMS + REPEATED + SINGLE) - {"A"}
         if len(rows) != len(expected) or set(self.evidence) != expected:
             raise ValueError("Missing or duplicate evidence condition")
         for r in rows:
@@ -107,17 +131,17 @@ class Study:
             ):
                 raise ValueError("Invalid evidence summary")
 
-    def arm(self, name, k, reader="Qwen"):
-        if reader == "Qwen matched":
-            reader = "Qwen"
-            if name in ("B", "C"):
-                name += "_202601"
-            elif name != "B_c":
-                raise ValueError("No matched-seed result for this arm")
-        return self.values[reader, name, k]
+    def arm(self, name, k, reader="Qwen", *, seed=None):
+        """Use the per-event mean unless a specific paired run is requested."""
+        try:
+            if seed is None:
+                return self.values[reader, name, k]
+            return self.runs[reader, name, k, seed]
+        except KeyError as exc:
+            raise ValueError(f"No scores for {reader} {name} at {k}, seed={seed}") from exc
 
-    def gap(self, first, second, k, reader="Qwen"):
-        return self.arm(first, k, reader) - self.arm(second, k, reader)
+    def gap(self, first, second, k, reader="Qwen", *, seed=None):
+        return self.arm(first, k, reader, seed=seed) - self.arm(second, k, reader, seed=seed)
 
     def sample(self, values, mask=None, block=10):
         """Return the mean followed by paired bootstrap replicates, in common draw order.
@@ -135,10 +159,10 @@ class Study:
         point, draws = resampled_means(sums[:, None], counts, block)
         return np.r_[point, draws[:, 0]]
 
-    def card_share(self, reader, mask=None):
+    def card_share(self, reader, mask=None, *, arm="B_c", seed=None):
         """Ratio of paired means at 30. Keep shares above one and recompute each draw."""
-        card = self.sample(self.gap("B_c", "B", 30, reader)[:, SCORE], mask)
-        graph = self.sample(self.gap("C", "B", 30, reader)[:, SCORE], mask)
+        card = self.sample(self.gap(arm, "B", 30, reader, seed=seed)[:, SCORE], mask)
+        graph = self.sample(self.gap("C", "B", 30, reader, seed=seed)[:, SCORE], mask)
         if np.any(graph == 0):
             raise ValueError("Undefined recovered share")
         return card / graph

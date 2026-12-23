@@ -136,3 +136,48 @@ def test_reader_protocol_preserves_invalid_slots_and_transport_losses():
         assert parse_reader_predictions(bare, reader)[1] is None
     with pytest.raises(ValueError):
         parse_reader_predictions(bare, "unknown")
+
+
+def test_consecutive_sentences_preserve_offsets_and_punctuation():
+    text = "  Alpha。  Beta！\nGamma。 " + "x" * 201
+    item = chunk("first", text, start=20)
+    terms = cards._terms("Alpha Beta Gamma")
+    selected = cards.excerpts([item], terms, 1, consecutive=True)[0]
+    assert selected["excerpt"] == "Alpha。  Beta！\nGamma。"
+    assert selected["doc_char_start"] == 22
+    assert selected["doc_char_end"] == 22 + len(selected["excerpt"])
+    assert cards.excerpts([item], terms, 1)[0]["excerpt"] == "Alpha。"
+    prefix = "A" * 197 + "。"
+    assert next(cards._spans(prefix + "B。C。", True)) == (0, prefix + "B。")
+    assert (
+        cards.excerpts(
+            [chunk("long", "z" * 205 + "ABC")], cards._terms("abc"), 1, consecutive=True
+        )[0]["excerpt"]
+        == "z" * 197 + "ABC"
+    )
+
+
+def test_only_accepted_long_cards_reserve_text(monkeypatch):
+    resolver = SimpleNamespace(
+        document=lambda *_: dict(effective_from=CUTOFF.isoformat(), report_year=2025)
+    )
+
+    def group(i, text, name="Firm"):
+        security = dict(pit_name=name, pit_code=f"{i:06}")
+        item = dict(chunk(str(i), text), announcement_id=f"doc{i}")
+        return (1 / i, str(i), security, [item])
+
+    items = [group(1, "ABC"), group(2, "ABC"), group(3, "DEF")]
+    result = cards.pack_cards(items, "B_card_long", "ABC", resolver, CUTOFF)
+    assert result["skipped_company_keys"] == ["2"]
+    assert result["exhausted_sources"][0]["company_rank"] == 2
+    assert [r["company_rank"] for r in result["packed_records"]] == [1, 3]
+    assert "[BC-2] 000003" in result["context"]
+    short = cards.pack_cards(items, "B_card", "ABC", resolver, CUTOFF)
+    assert len(short["packed_records"]) == 3
+    monkeypatch.setattr(cards, "BUDGET", 120)
+    result = cards.pack_cards(
+        [group(1, "ABC", "x" * 120), group(2, "ABC")], "B_card_long", "ABC", resolver, CUTOFF
+    )
+    assert result["skipped_company_keys"] == ["1"]
+    assert "exhausted_sources" not in result and "[BC-1] 000002" in result["context"]

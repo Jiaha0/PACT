@@ -1,6 +1,6 @@
-"""Flat issuer cards. Both arms use separate read-only SQLite connections.
+"""Flat issuer cards. All three conditions use separate read-only SQLite connections.
 
-Only ranked, unmasked, in-time sources reach an issuer bucket. Neither arm
+Only ranked, unmasked, in-time sources reach an issuer bucket. No condition
 receives graph IDs as candidates or an entity-linking/adjacency object.
 """
 
@@ -15,7 +15,8 @@ from pact.corpus.versions import _instant
 from pact.retrieval.text import TextAndFactRetrieval
 from pact.serialization import canonical_json, sha256_text
 
-TABLES = {'B_card': 'text_chunks', 'F_card': 'fact_texts'}
+TABLES = {'B_card': 'text_chunks', 'B_card_long': 'text_chunks', 'F_card': 'fact_texts'}
+SENTENCE = re.compile(r'[^。；！？\n]+[。；！？]?')
 MAIN_READS = frozenset(('document_pit_version', 'security_market_map', 'security_name_interval'))
 LIMIT = 200
 CARD_DEPTH = 300
@@ -121,18 +122,40 @@ def best_window(line, terms):
     return best, offset, line[offset : offset + width]
 
 
-def excerpts(rows, terms, maximum):
-    """Keep literal slices, with document coordinates to catch overlapping chunks."""
+def _spans(text, consecutive):
+    """Keep original offsets, punctuation and whitespace between adjacent sentences.
+
+    A long candidate starts at each nonblank sentence and ends at the furthest
+    complete sentence that fits in LIMIT. An overlong first sentence is passed
+    intact to best_window, which clips it using the same rule as a short card.
+    """
+    pieces = []
+    for match in SENTENCE.finditer(text):
+        raw = match[0]
+        line = raw.strip()
+        if not line:
+            continue
+        start = match.start() + len(raw) - len(raw.lstrip())
+        if consecutive:
+            pieces.append((start, start + len(line)))
+        elif any(c.isalnum() for c in line):
+            yield start, line
+    last = 0
+    for i, (start, _) in enumerate(pieces):
+        last = max(i, last)
+        while last + 1 < len(pieces) and pieces[last + 1][1] - start <= LIMIT:
+            last += 1
+        yield start, text[start : pieces[last][1]]
+
+
+def excerpts(rows, terms, maximum, *, consecutive=False, prior=()):
+    """Choose verbatim, non-overlapping excerpts in lexical score order."""
     candidates = []
     for rank, r in enumerate(rows):
         text = r['text']
-        for span in re.finditer(r'[^。；！？\n]+[。；！？]?', text):
-            raw = span[0]
-            line = raw.strip()
-            if not line or not any(c.isalnum() for c in line):
-                continue
+        for origin, line in _spans(text, consecutive):
             score, offset, excerpt = best_window(line, terms)
-            start = span.start() + len(raw) - len(raw.lstrip()) + offset
+            start = origin + offset
             if text[start : start + len(excerpt)] != excerpt or not 0 < len(excerpt) <= LIMIT:
                 raise ValueError('Non-literal or overlength B excerpt')
             candidates.append((-score, rank, start, excerpt))
@@ -150,7 +173,7 @@ def excerpts(rows, terms, maximum):
                 and x['doc_char_start'] < hi
                 and lo < x['doc_char_end']
             )
-            for x in chosen
+            for x in (*prior, *chosen)
         ):
             continue
         chosen.append(
@@ -237,7 +260,7 @@ def render_card(arm, index, security, evidence, resolver, cutoff):
         for j, item in enumerate(evidence, 1):
             date = _instant(item['disclosed_at']).date().isoformat()
             rendered += f" | 证据{j}({date}, {item['details']}): {item['evidence_quote']}"
-    elif arm == 'B_card':
+    elif arm in ('B_card', 'B_card_long'):
         rendered = f'[BC-{index}] ' + name
         last = None
         for j, item in enumerate(evidence, 1):
@@ -273,25 +296,50 @@ def flat_cards(state, arm, query, cutoff, reference):
     groups = issuer_groups(
         rows, resolver, cutoff, eligible, session.index.blocked_unit_ids(), table
     )
+    result = pack_cards(groups, arm, query, resolver, cutoff)
+    result['retrieved_counts'] = counts
+    return result
+
+
+def pack_cards(groups, arm, query, resolver, cutoff):
+    """Pack the fixed issuer ranking, without replacing a skipped issuer.
+
+    Long cards also exclude excerpts that duplicate or overlap earlier cards.
+    A rejected over-budget card consumes neither space nor source spans.
+    """
+    if arm not in TABLES or len(groups) > MAX_COMPANIES:
+        raise ValueError('Unknown card condition or too many ranked companies')
     terms = _terms(query)
     cards, packed, skipped = [], [], []
+    prior, exhausted = [], []
+    consecutive = arm == 'B_card_long'
     used = 0
     for rank, (_, key, security, sources) in enumerate(groups, 1):
         maximum = 2 if rank <= MULTI_EVIDENCE_COMPANIES else 1
-        evidence = (
-            excerpts(sources, terms, maximum)
-            if arm == 'B_card'
-            else flat_evidence(sources, maximum)
-        )
+        if arm == 'F_card':
+            evidence = flat_evidence(sources, maximum)
+        else:
+            evidence = excerpts(sources, terms, maximum, consecutive=consecutive, prior=prior)
         if not evidence:
-            raise ValueError('No citable evidence in selected source')
+            if not consecutive:
+                raise ValueError('No citable evidence in selected source')
+            skipped.append(key)
+            exhausted.append(
+                dict(
+                    company_key=key,
+                    company_rank=rank,
+                    chunk_ids=[r['chunk_id'] for r in sources],
+                    reason='no_distinct_nonoverlapping_excerpt',
+                )
+            )
+            continue
         rendered = render_card(arm, len(cards) + 1, security, evidence, resolver, cutoff)
         if used + len(rendered) + bool(cards) > BUDGET:
             skipped.append(key)
             continue
         used += len(rendered) + bool(cards)
         cards.append(rendered)
-        identity = 'chunk_id' if arm == 'B_card' else 'edge_id'
+        identity = 'edge_id' if arm == 'F_card' else 'chunk_id'
         packed.append(
             dict(
                 company_key=key,
@@ -302,18 +350,23 @@ def flat_cards(state, arm, query, cutoff, reference):
                 evidence=evidence,
             )
         )
+        if consecutive:
+            prior.extend(evidence)
+            packed[-1]['pit_name'] = security['pit_name']
     context = '\n'.join(cards)
     if not 0 < len(context) == used <= BUDGET or len({r['company_key'] for r in packed}) != len(
         cards
     ):
         raise ValueError('Unverified flat context')
-    return dict(
+    result = dict(
         context=context,
         context_sha256=sha256_text(context),
         packed_records=packed,
         skipped_company_keys=skipped,
-        retrieved_counts=counts,
     )
+    if exhausted:
+        result['exhausted_sources'] = exhausted
+    return result
 
 
 def hide_graph_scores(result, *, resolver, cutoff, expected_sha256, expected_count):

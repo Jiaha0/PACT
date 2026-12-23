@@ -4,10 +4,10 @@ from _exhibits import DATA, LATEX, SOURCES, run
 
 FIGURES = {
     "1": ("protocol", ("cases", "q0313", "evidence_use")),
-    "2": ("depth", ("depth36", "bands", "capacity_fraction_30")),
+    "2": ("depth", ("depth", "bands", "capacity_fraction_30")),
     "A1": ("categories", ("forest", "curves")),
     "A2": ("five_days", ("forest", "curves")),
-    "A3": ("budget", ("agents36", "quota36")),
+    "A3": ("budget", ("tool_budget", "quota_gap")),
     "A4": ("cases", ("cases", "slots")),
     "A5": ("diagnostics", ("hits", "violations")),
 }

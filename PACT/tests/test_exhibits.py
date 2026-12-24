@@ -2,9 +2,11 @@
 
 import csv
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 from zipfile import ZipFile
 
 import pytest
@@ -90,3 +92,23 @@ def test_shared_csv_and_archive_integrity(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="checksum mismatch"):
         exhibits.restore("Figure", selected, tmp_path, tmp_path / "bad")
     assert not (tmp_path / "bad").exists()
+
+
+def test_repository_paper_and_archive_checksums(monkeypatch):
+    root = SCRIPTS.parents[1]
+    guide = root / "PACT_Reproduction_Guide.md"
+    if not guide.exists() and not (root / "PACT_LaTeX.zip").exists():
+        pytest.skip("Code-only checkout")
+
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    from _exhibits import ARCHIVE_HASHES
+
+    (paper,) = root.glob("*.pdf")
+    content = guide.read_text(encoding="utf-8")
+    assert f"]({quote(paper.name)})" in content
+    rows = re.findall(r"^\| `([^`]+)` \| `([a-f0-9]{64})` \|$", content, re.MULTILINE)
+    expected = {**ARCHIVE_HASHES, paper.name: hashlib.sha256(paper.read_bytes()).hexdigest()}
+    assert len(rows) == len(expected)
+    assert dict(rows) == expected
+    for filename, digest in ARCHIVE_HASHES.items():
+        assert hashlib.sha256((root / filename).read_bytes()).hexdigest() == digest

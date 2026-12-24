@@ -1,6 +1,6 @@
 # PACT implementation guide
 
-Run commands from the [project root](../README.md). The Python modules live in [src/](../src/). Python 3.12 and the dependency versions in [uv.lock](../uv.lock) define the tested environment.
+From the repository root, run `cd PACT`. Run the commands below in this [code directory](../README.md). The Python modules live in [src/](../src/). Python 3.12 and the dependency versions in [uv.lock](../uv.lock) define the tested environment.
 
 ## Setup and commands
 
@@ -63,7 +63,7 @@ The paid request runner covers the base study. The additional reader and control
 
 ## Files and external inputs
 
-Keep [configs/](../configs/) and [schema/](../schema/) in the project root. Configuration bindings depend on exact file bytes. Preserve LF line endings. The wheel includes these resources and the annotation interface. For a wheel installed elsewhere, supply the data location explicitly.
+Keep [configs/](../configs/) and [schema/](../schema/) in the code directory. Configuration bindings depend on exact file bytes. Preserve LF line endings. The wheel includes these resources and the annotation interface. For a wheel installed elsewhere, supply the data location explicitly.
 
 ```sh
 pact verify-release-stats --results-dir /path/to/data_and_results

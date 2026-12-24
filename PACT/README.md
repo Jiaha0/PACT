@@ -4,15 +4,16 @@
 
 Given a news story, a reader ranks 30 stocks and predicts the direction of their abnormal returns. PACT evaluates the first ten positions and all thirty on the same list. Passage-Card groups excerpts by issuer. It also changes retrieval depth and issuer coverage, so its recovered share measures the combined change.
 
-[Implementation](docs/implementation.md) · [Paper tables and figures](docs/exhibits.md) · [Tests](tests/)
+[Paper](../PACT%EF%BC%9A%20Where%20Do%20Graph%20Retrieval%20Gains%20Come%20From%EF%BC%9F%20A%20Controlled%20Point-in-Time%20Study%20of%20News%20Impact%20on%20Chinese%20A-Shares.pdf) · [Reproduction guide](../PACT_Reproduction_Guide.md) · [Implementation](docs/implementation.md) · [Paper tables and figures](docs/exhibits.md) · [Tests](tests/)
 
 ## Reproduce the results
 
-From the root of this checkout, use Python 3.12 and [uv](https://docs.astral.sh/uv/). The first command installs the locked dependencies. Both analysis and tests run locally without a database, API credentials or model calls.
+From the repository root, enter the `PACT/` code directory. Run the remaining commands in that directory with Python 3.12 and [uv](https://docs.astral.sh/uv/). Both analysis and tests run locally without a database, API credentials or model calls.
 
 ```sh
+cd PACT
 uv sync --frozen
-uv run --offline --frozen python scripts/reproduce_results.py --pipeline
+uv run --offline --frozen python scripts/reproduce_results.py --pipeline --archives ..
 uv run --offline --frozen python -m pytest -q
 ```
 
@@ -23,7 +24,7 @@ python -m pip install -r audit/requirements.txt
 python scripts/reproduce_results.py --output build/results
 ```
 
-The [runner](scripts/reproduce_results.py) checks 15,840 paired differences and computes the numerical entries in Tables 3–5 and A2–A7. It also reconstructs the rank curves in Figure 2, the forest plots in Figures A1 and A2, and panels A3c and A5c. The `--pipeline` option checks seven study configurations and compares 12 contrasts with an independent implementation. Add `--archives /path/to/archives` to compare the results with the paper's data ZIP.
+The [runner](scripts/reproduce_results.py) checks 15,840 paired differences and computes the numerical entries in Tables 3–5 and A2–A7. It also reconstructs the rank curves in Figure 2, the forest plots in Figures A1 and A2, and panels A3c and A5c. The `--pipeline` option checks seven study configurations and compares 12 contrasts with an independent implementation. The `--archives ..` option compares these results with the data ZIP at the repository root. Omit it for a code-only copy.
 
 ## Main comparisons
 
@@ -48,4 +49,4 @@ The time cutoff selects 719 stories. The study uses 30 for development and holds
 - **Inference.** The [analysis](audit/study.py) gives every event equal weight. It draws 5,000 noncircular moving-block bootstrap samples from 345 trading days, including empty days, using ten-day blocks and seed 20261213. Each draw uses the same days across readers, groups, systems and cutoffs.
 - **Methods.** See [passages and facts](src/pact/retrieval/text.py), [graph retrieval](src/pact/retrieval/graph.py), [issuer cards](src/pact/retrieval/cards.py), [tool quotas](src/pact/agents/tools.py), [reader parsing](src/pact/experiments/inputs.py) and [fixed-position scoring](src/pact/benchmark/scoring.py).
 
-The checkout starts at scored predictions for offline reproduction. Rebuilding the corpus, estimating market outcomes and repeating model inference require external materials. Original disclosures, full news, market histories, raw model responses, individual reviewer notes, private databases and manuscript archives are excluded. Chinese prompts and matching rules retain their original wording.
+The checkout starts at scored predictions for offline reproduction. Rebuilding the corpus, estimating market outcomes and repeating model inference require external materials. Original disclosures, full news, market histories, raw model responses, individual reviewer notes and private databases are excluded. Chinese prompts and matching rules retain their original wording.

@@ -1,6 +1,6 @@
 # Paper tables and figures
 
-The checkout recomputes results from event scores and audit counts. The companion archives provide the paper artwork, typeset tables and printed values. Both workflows start at the [project root](../README.md).
+The scripts recompute results from event scores and audit counts. The three archives contain the paper artwork, typeset tables and printed values. From the [repository root](../../PACT_Reproduction_Guide.md), run `cd PACT` before using the commands below.
 
 ## Recompute estimates
 
@@ -33,7 +33,7 @@ On 178 corporate events, Table A5 panel A1 subtracts one short-card run from the
 
 ## Restore the paper assets
 
-Keep `PACT_LaTeX.zip`, `PACT_Figure_Sources.zip` and `PACT_Figure_Table_Data.zip` together. The scripts look one directory above the checkout by default. Use `--archives` to choose another directory. Listing works without any archives.
+Keep `PACT_LaTeX.zip`, `PACT_Figure_Sources.zip` and `PACT_Figure_Table_Data.zip` together. The scripts look in the repository root, one level above the code directory, by default. Use `--archives` to choose another directory. Listing works without any archives.
 
 ```sh
 python scripts/generate_tables.py --list

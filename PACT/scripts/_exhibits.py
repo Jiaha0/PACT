@@ -12,9 +12,9 @@ SOURCES = "PACT_Figure_Sources.zip"
 
 # A different revision could silently pair a plot with numbers from another run.
 ARCHIVE_HASHES = {
-    LATEX: "b2dbe2a4a514e363e3569a6c2431fa5a4d94c7b9da6e21878f5b5c1795772ea5",
+    LATEX: "d15815f61d665c1a978f02d780cc5088574862dac2375d519bea8b05d8f7828d",
     DATA: "46d8b72faf3a143167db383cb35208390334e16a82df3fd1f8e0944633adeb3a",
-    SOURCES: "8b169535da67b5252117a9f98710326922e4ccf882fa35f8dc061b8913ebe871",
+    SOURCES: "6bc0b7250cb7320f43ce880f0fc047533ee34ecd3fb53a599f588f9cc4d9b9aa",
 }
 
 # Paths are declared by the two scripts. Never unpack arbitrary archive entries.
@@ -80,7 +80,7 @@ def run(kind: str, catalog: Catalog) -> None:
         "--archives",
         type=Path,
         default=Path(__file__).resolve().parents[2],
-        help="Directory with the original ZIPs. Defaults to the project parent.",
+        help="Directory with the original ZIPs. Defaults to the repository root.",
     )
     args = parser.parse_args()
     selected = {number: catalog[number] for number in args.only or catalog}
